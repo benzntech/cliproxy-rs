@@ -1,7 +1,7 @@
 <script lang="ts">
   import { store, every, Res } from "../store.svelte";
   import { api, download } from "../api";
-  import { buckets, credName, provider, label, span, accountRow, strategy, readPath, type Data, type Window } from "../core";
+  import { buckets, credName, provider, label, span, accountRow, strategy, readPath, oauthProviders, type Data, type Window } from "../core";
   import { check, checkAll, canCheck, hasSource, limits, quotaKey, wait } from "../quota";
   import Grille from "../Grille.svelte";
   import Meter from "../Meter.svelte";
@@ -15,6 +15,7 @@
   if (!store.plugins.data) store.plugins.load();
   let tab = $state("all"),
     filter = $state(""),
+    search = $state(""),
     checking = $state(false),
     sel = $state<string[]>([]),
     open = $state(store.route.arg);
@@ -39,12 +40,16 @@
   ] as const;
   const inTab = $derived(rows.filter((r) => tab === "all" || r.p === tab));
   const shown = $derived(
-    // ponytail: no search box; it was cut to keep the JS under its 52 KB gzip budget. Bring it
-    // back (a text filter over name, email and note) when the budget allows.
-    inTab.filter((r) => !filter || r.v[filter as "ready" | "low" | "attention"]),
+    inTab.filter(
+      (r) =>
+        (!filter || r.v[filter as "ready" | "low" | "attention"]) &&
+        (!search.trim() ||
+          `${credName(r.a)} ${r.a.name} ${r.a.note || ""} ${r.p} ${r.a.id_token?.plan_type || ""}`.toLowerCase().includes(search.trim().toLowerCase())),
+    ),
   );
   const groups = $derived([...new Set(shown.map((r) => r.p))].map((p) => ({ p, rows: shown.filter((r) => r.p === p) })));
   const reset = $derived(strategy(readPath(store.config.data || {}, "routing/strategy", ""), store.kind === "rust").value === "soonest-reset");
+  const oauthList = $derived(oauthProviders(store.plugins.data));
 
   // Selection survives tab and filter changes; the batch bar says how many the view hides.
   const picked = $derived(rows.filter((r) => sel.includes(r.k)));
@@ -107,7 +112,7 @@
 
   // Detail panel state for the open credential.
   const selected = $derived(rows.find((r) => id(r.a) === open)?.a);
-  let fields = $state({ note: "", priority: "", weight: "", request_retry: "" });
+  let fields = $state({ note: "", priority: "", weight: "", request_retry: "", disable_cooling: false, excluded: "" });
   let models = $state<Res<Data[]> | null>(null);
   // Fill the form when a credential is opened, not on every poll, so typing is not overwritten.
   let formFor = "";
@@ -122,6 +127,8 @@
       priority: a.priority === undefined ? "" : String(a.priority),
       weight: a.weight === undefined ? "" : String(a.weight),
       request_retry: a.request_retry === undefined ? "" : String(a.request_retry),
+      disable_cooling: a.disable_cooling === true,
+      excluded: (Array.isArray(a.excluded_models) ? a.excluded_models : []).join(", "),
     };
     const name = id(a);
     const res = new Res<Data[]>(async () => (await api(`/credentials/models?name=${encodeURIComponent(name)}`)).models || []);
@@ -176,7 +183,10 @@
     checking = false;
   }
   function saveFields(a: Data) {
-    const patch: Data = { name: id(a), note: fields.note.trim() };
+    const patch: Data = { name: id(a), note: fields.note.trim(), disable_cooling: fields.disable_cooling };
+    const excluded = fields.excluded.split(",").map((s) => s.trim()).filter(Boolean);
+    // An empty list clears the exclusion; the endpoint takes an array or null.
+    patch.excluded_models = excluded.length ? excluded : null;
     for (const k of ["priority", "weight", "request_retry"] as const) {
       const v = fields[k].trim();
       // An emptied field clears the override (Go deletes the key on null).
@@ -245,6 +255,7 @@
                 >{name}<b>{inTab.filter((r) => r.v[f]).length}</b></button
               >{/each}
           </div>
+          <label class="search grow"><svg class="i" aria-hidden="true"><use href="#i-search" /></svg><span class="sr">Find an account</span><input bind:value={search} placeholder="Find an account…" /></label>
         </div>
         <ul class="list acct">
           <li class="columns legend">
@@ -296,6 +307,8 @@
                         {#each fieldNames as [k, name, hint]}<label class="field" class:note-field={k === "note"}
                             >{name}<input bind:value={fields[k]} placeholder={hint} inputmode={k === "note" ? undefined : "numeric"} /></label
                           >{/each}
+                        <label class="field note-field">Excluded models<input bind:value={fields.excluded} placeholder="*-preview, model-x" /></label>
+                        <label class="check"><input type="checkbox" bind:checked={fields.disable_cooling} />Never cool down</label>
                         <button class="key" disabled={store.busy || !store.can("PATCH", "/credentials/fields")}>Save</button>
                       </form>
                     {/if}
@@ -308,6 +321,14 @@
                         </Load>{/if}
                     </div>
                     <div class="row">
+                      {#if !a.runtime_only && oauthList.includes(r.p)}
+                        <button
+                          class="key small"
+                          disabled={store.busy || !store.can("GET", "/oauth/auth-url")}
+                          onclick={() => store.go(`connect/${encodeURIComponent(r.p)}`)}
+                          ><svg class="i" aria-hidden="true"><use href="#i-refresh" /></svg>Re-verify</button
+                        >
+                      {/if}
                       <button class="key small" disabled={!canCheck(a) || !!wait(a, now)} onclick={() => (check(a), (now = Date.now()))}
                         >{store.pending[quotaKey(a)] || (wait(a, now) ? `Checked; again in ${span(wait(a, now))}` : "Check quota")}</button
                       >
@@ -355,6 +376,10 @@
             {#if on.length}<button class="key small" disabled={store.busy || !store.can("PATCH", "/credentials/status")} onclick={() => setStatus(true)}
                 >Disable {on.length}</button
               >{/if}
+            <button class="key small" disabled={store.busy || !store.can("POST", "/routing/cooldown/reset")}
+              onclick={() => batch(reach.flat().filter((a) => a.auth_index && a.cooldowns?.length), credName, (a) => api("/routing/cooldown/reset", "POST", { auth_index: a.auth_index }), (n) => `Cooldowns cleared for ${plural(n, "account")}`)}
+              >Reset cooldowns</button
+            >
             <button class="key small" disabled={store.busy || !store.can("POST", "/credentials/refresh")}
               onclick={() =>
                 // One refresh per file: accounts in one file share its token.

@@ -2,22 +2,25 @@ import { api, connect, disconnect, configValue, route, ApiError } from "./api";
 import { equal, fieldPath, reconcile, type Data, type Window } from "./core";
 
 export const pages = [
+  ["", "Monitor"],
   ["overview", "Overview"],
-  ["use", "Use with tools"],
-  ["accounts", "Accounts"],
-  ["providers", "Provider keys"],
-  ["keys", "Client keys"],
-  ["models", "Models"],
-  ["payload", "Payload rules"],
-  ["", ""],
+  ["playground", "Playground"],
   ["usage", "Usage"],
   ["logs", "Logs"],
-  ["", ""],
-  ["config", "Configuration"],
+  ["", "Routing"],
+  ["providers", "Providers"],
+  ["accounts", "Accounts"],
+  ["routing", "Combos & Routing"],
+  ["models", "Models"],
+  ["payload", "Payload rules"],
+  ["", "Configure"],
+  ["keys", "API Keys"],
+  ["use", "Tool Setup"],
+  ["settings", "Settings"],
   ["plugins", "Plugins"],
   ["system", "System"],
 ] as const;
-const routes = new Set<string>([...pages.map((p) => p[0]).filter(Boolean), "connect"]);
+const routes = new Set<string>([...pages.map((p) => p[0]).filter(Boolean), "connect", "config"]);
 // Credentials and Quotas became one Accounts page in 0.4.2; their old links still land there.
 const aliases: Record<string, string> = { oauth: "connect", configuration: "config", credentials: "accounts", quotas: "accounts" };
 
@@ -77,6 +80,7 @@ class Store {
   creds: Res<Data[]> = new Res(async (): Promise<Data[]> =>
     reconcile(this.creds.data || [], (await api("/credentials")).files || [], (a) => `${a.name}\u0000${a.auth_index}`),
   );
+  apiUsage = new Res<Data>(() => api("/observability/usage/api-keys"));
   plugins = new Res<Data[]>(async () => (await api("/plugins")).plugins || []);
   /** Live quota checks made in this tab, by auth index. */
   quota = $state<Record<string, { at: number; windows: Window[]; error?: string; code?: number } | { error: string; code?: number }>>({});
@@ -116,7 +120,7 @@ class Store {
     this.logged = false;
     this.caps = {};
     this.#probed.clear();
-    this.config.data = this.creds.data = this.plugins.data = undefined;
+    this.config.data = this.creds.data = this.apiUsage.data = this.plugins.data = undefined;
     this.quota = {};
     this.dirty = false;
   }

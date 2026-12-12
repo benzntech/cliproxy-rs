@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "entries": {},
+  "plan_tiers": {
+    "125558ed7a478bd6": {
+      "attempted_at": "2026-12-01T12:37:10.036114Z"
+    },
+    "ba73d0240db65623": {
+      "attempted_at": "2026-12-01T15:35:03.951179Z"
+    },
+    "ed4501ed882179fc": {
+      "attempted_at": "2026-12-01T15:35:05.262005Z"
+    }
+  },
+  "cooldowns": {
+    "125558ed7a478bd6": {
+      "auth_index": "125558ed7a478bd6",
+      "failure_kind": "forbidden",
+      "status_code": 403,
+      "triggered_at": "2026-12-01T03:11:59.064983Z",
+      "cooldown_until": "2026-12-02T03:11:59.064983Z",
+      "reason": "403 forbidden cooldown"
+    },
+    "ba73d0240db65623": {
+      "auth_index": "ba73d0240db65623",
+      "failure_kind": "forbidden",
+      "status_code": 403,
+      "triggered_at": "2026-12-01T03:08:36.15673Z",
+      "cooldown_until": "2026-12-02T03:08:36.15673Z",
+      "reason": "403 forbidden cooldown"
+    },
+    "ed4501ed882179fc": {
+      "auth_index": "ed4501ed882179fc",
+      "failure_kind": "forbidden",
+      "status_code": 403,
+      "triggered_at": "2026-12-01T03:08:36.923836Z",
+      "cooldown_until": "2026-12-02T03:08:36.923836Z",
+      "reason": "403 forbidden cooldown"
+    }
+  }
+}

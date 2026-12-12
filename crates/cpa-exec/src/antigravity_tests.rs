@@ -723,7 +723,7 @@ async fn credits_lookup_loads_the_hint() {
         .iter()
         .find(|(path, ..)| path == "/v1internal:loadCodeAssist")
         .expect("lookup");
-    assert_eq!(lookup.2, r#"{"metadata":{"ideType":"ANTIGRAVITY"}}"#);
+    assert_eq!(lookup.2, crate::antigravity_auth::LOAD_CODE_ASSIST_IDE_METADATA);
     let header = |name: &str| {
         lookup
             .1

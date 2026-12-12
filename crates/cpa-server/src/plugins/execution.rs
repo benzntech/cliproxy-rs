@@ -148,7 +148,21 @@ fn available_providers(rt: &Runtime) -> Vec<String> {
 
 /// Go `applyModelRouter`: the first router that handles the request with a usable
 /// target decides where it goes.
+#[allow(dead_code)]
 pub(crate) async fn route(rt: &Runtime, call: &Call, query: &str, trace: &Trace) -> Option<Route> {
+    route_with_exclusions(rt, call, query, trace, &[], None).await
+}
+
+/// Like [`route`], passing already-failed targets in `metadata` so combo routers
+/// can select the next fallback target within the same request.
+pub(crate) async fn route_with_exclusions(
+    rt: &Runtime,
+    call: &Call,
+    query: &str,
+    trace: &Trace,
+    excluded_targets: &[String],
+    failed_target: Option<&str>,
+) -> Option<Route> {
     let host = rt.plugins();
     let skip = super::model_callbacks::skip_plugin();
     if !host.has_model_routers(&skip) {
@@ -156,6 +170,15 @@ pub(crate) async fn route(rt: &Runtime, call: &Call, query: &str, trace: &Trace)
     }
     let mut metadata = request_metadata(call);
     metadata.insert("requested_model".into(), Value::String(call.model.clone()));
+    if !excluded_targets.is_empty() {
+        metadata.insert(
+            "excluded_targets".into(),
+            Value::Array(excluded_targets.iter().cloned().map(Value::String).collect()),
+        );
+    }
+    if let Some(failed) = failed_target.filter(|s| !s.is_empty()) {
+        metadata.insert("failed_target".into(), Value::String(failed.to_owned()));
+    }
     let request = ModelRouteRequest {
         source_format: handler_type(call).to_owned(),
         requested_model: call.model.clone(),

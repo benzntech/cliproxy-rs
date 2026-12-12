@@ -5,6 +5,8 @@
   import Editor from "../Editor.svelte";
   import Load from "../Load.svelte";
 
+  let { embedded = false }: { embedded?: boolean } = $props();
+
   const about: Record<string, string> = {
     server: "Listener and TLS. Some changes need a restart.",
     management: "Remote access and the management key.",
@@ -34,10 +36,17 @@
   }
 </script>
 
-<div class="head">
-  <h1>Configuration</h1>
-  {#if !edit}<button class="key" disabled={store.busy} onclick={() => open("")}><svg class="i" aria-hidden="true"><use href="#i-edit" /></svg>Edit YAML</button>{/if}
-</div>
+{#if !embedded}
+  <div class="head">
+    <h1>Configuration</h1>
+    {#if !edit}<button class="key" disabled={store.busy} onclick={() => open("")}><svg class="i" aria-hidden="true"><use href="#i-edit" /></svg>Edit YAML</button>{/if}
+  </div>
+{:else if !edit}
+  <div class="row">
+    <span class="muted grow">Inspect or edit individual config sections or the raw YAML file.</span>
+    <button class="key" disabled={store.busy} onclick={() => open("")}><svg class="i" aria-hidden="true"><use href="#i-edit" /></svg>Edit YAML</button>
+  </div>
+{/if}
 
 {#if edit}
   <Editor {...edit} onclose={() => (edit = null)} />

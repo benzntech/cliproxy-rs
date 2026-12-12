@@ -21,6 +21,33 @@ import {
   strategy,
   sumBuckets,
   usageStats,
+  PROVIDER_PRESETS,
+  parsePrincipalMap,
+  serializePrincipalMap,
+  parseCombos,
+  serializeCombos,
+  moveItem,
+  parseOmniRouteHTML,
+  parseOmniRouteSettings,
+  serializeOmniRouteSettings,
+  targetSuggestions,
+  filterHealth,
+  findRouterPlugin,
+  oauthProviders,
+  apiKeySummary,
+  mergeModelStats,
+  simulateRoute,
+  estimateCost,
+  priceFor,
+  toCsv,
+  readConditions,
+  writeConditions,
+  parseJailbreakRows,
+  serializeJailbreakRows,
+  validJailbreakMatch,
+  parseJailbreakData,
+  jailbreakDefaultState,
+  jailbreakDuplicateMatches,
 } from "./core.ts";
 
 const now = Date.parse("2026-10-02T12:00:00Z");
@@ -95,12 +122,12 @@ test("usage events keep display fields only and summarise by model", () => {
     tokens: { input_tokens: 10, output_tokens: 5 },
   };
   const e = cleanEvent(raw);
-  assert.deepEqual(Object.keys(e).sort(), ["at", "auth", "failed", "id", "input", "latency", "model", "output", "provider", "status", "ttft"]);
+  assert.deepEqual(Object.keys(e).sort(), ["apiKey", "at", "auth", "cacheRead", "cacheWrite", "cacheWrite1h", "cacheWrite5m", "failed", "id", "input", "latency", "model", "output", "provider", "reasoning", "responseModel", "status", "ttft"]);
   assert.equal(JSON.stringify(e).includes("secret"), false);
   assert.deepEqual([e.model, e.status, e.at], ["daily", 529, Date.parse(raw.timestamp)]);
   const s = usageStats([e, cleanEvent({ model: "m", latency_ms: 0 }), cleanEvent({ model: "m", latency_ms: 300, ttft_ms: 0 })]);
   assert.deepEqual([s.count, s.failed, s.latency, s.ttft], [3, 1, 100, 40]);
-  assert.deepEqual(s.models.map((m) => [m.model, m.count]), [["m", 2], ["daily", 1]]);
+  assert.deepEqual(s.models.map((m) => [m.name, m.count]), [["m", 2], ["daily", 1]]);
   assert.equal(usageStats([]).latency, null);
 });
 
@@ -430,4 +457,192 @@ test("account rows: status words, honest unknowns, low, last used and weekly ord
   const refused = row({ status: "error", status_message: "401 unauthorized" }, checked([w("Current session", 41)], 3 * 3_600_000));
   assert.deepEqual([refused.word, refused.sub, refused.stale, refused.attention], ["Sign in again", "token refused", true, true]);
   assert.deepEqual(refused.session, { used: 41, reset: "3h old" });
+});
+
+test("provider presets, tailscale principal map, and omniroute combos", () => {
+  assert.ok(PROVIDER_PRESETS.some((p) => p.id === "anymodel" && p.url === "https://anymodel.org/v1"));
+  const rows = parsePrincipalMap({ "a@example.com": "sk-1", "b@example.com": "sk-2" });
+  assert.deepEqual(rows, [{ principal: "a@example.com", key: "sk-1" }, { principal: "b@example.com", key: "sk-2" }]);
+  assert.deepEqual(serializePrincipalMap([...rows, { principal: "  ", key: "ignored" }]), { "a@example.com": "sk-1", "b@example.com": "sk-2" });
+  const combos = parseCombos([{ name: "fast", aliases: ["f1", "f2"], strategy: "priority", targets: [{ provider: "anymodel", model: "am/free" }] }]);
+  assert.deepEqual(combos, [{ name: "fast", aliases: "f1, f2", strategy: "priority", targets: [{ provider: "anymodel", model: "am/free" }] }]);
+  assert.deepEqual(serializeCombos(combos), [{ name: "fast", aliases: ["f1", "f2"], strategy: "priority", targets: [{ provider: "anymodel", model: "am/free" }] }]);
+  assert.deepEqual(moveItem(["a", "b", "c"], 1, -1), ["b", "a", "c"]);
+  assert.deepEqual(moveItem(["a", "b"], 0, -1), ["a", "b"]);
+  const snap = parseOmniRouteHTML(`<div class="card"><div class="label">Scheduler</div><div class="value">priority</div></div><tbody><tr><td>c</td><td>priority</td><td>a:b</td></tr></tbody><tbody><tr><td>m1</td><td>10</td><td>1</td><td>0</td><td>500</td><td>ready</td></tr></tbody><tbody><tr><td>auth1</td><td>5</td><td>0</td><td>200</td><td>ready</td></tr></tbody>`);
+  assert.deepEqual(snap.cards, [{ label: "Scheduler", value: "priority" }]);
+  assert.deepEqual(snap.models, [{ model: "m1", requests: "10", failures: "1", mismatches: "0", tokens: "500", status: "ready" }]);
+  assert.deepEqual(snap.credentials, [{ authId: "auth1", requests: "5", failures: "0", tokens: "200", status: "ready" }]);
+
+  const weighted = parseCombos([{ name: "w", strategy: "weighted", targets: [{ provider: "anymodel", model: "am/free", weight: 3 }] }]);
+  assert.deepEqual(serializeCombos(weighted), [{ name: "w", strategy: "weighted", targets: [{ provider: "anymodel", model: "am/free", weight: 3 }] }]);
+  const settings = parseOmniRouteSettings({ strategy: "health-first", cooldown_seconds: 90, block_prompt_injection: true });
+  assert.equal(settings.strategy, "health-first");
+  assert.equal(settings.cooldown_seconds, 90);
+  assert.equal(settings.block_prompt_injection, true);
+  assert.equal(settings.opencode_cloak, true);
+  assert.equal(serializeOmniRouteSettings({}, settings).cooldown_seconds, 90);
+  const sug = targetSuggestions({ "api-keys": { "openai-compatibility": [{ name: "AnyModel", models: [{ name: "am/free" }] }] }, oauth: { "model-alias": { claude: [{ alias: "sonnet-fast" }] } } });
+  assert.ok(sug.providers.includes("anymodel") && sug.models.includes("anymodel/am/free") && sug.models.includes("sonnet-fast"));
+  assert.equal(filterHealth(snap.models, "m1", "ready", (r) => r.model).length, 1);
+  assert.equal(filterHealth(snap.models, "m1", "cooling", (r) => r.model).length, 0);
+
+  const smart = findRouterPlugin([{ id: "cpa-smart-router", effective_enabled: true, menus: [{ path: "/plugins/cpa-smart-router" }] }], {});
+  assert.deepEqual([smart.id, smart.active, smart.menuPath], ["cpa-smart-router", true, "/plugins/cpa-smart-router"]);
+  const fallbackRouter = findRouterPlugin([], { plugins: { configs: { "omniroute-router": { combos: [] } } } });
+  assert.equal(fallbackRouter.id, "omniroute-router");
+
+  const ks = apiKeySummary(
+    { deepseek: { "https://api.deepseek.com/v1|sk-1": { success: 4, failed: 1, recent_requests: [{ success: 4, failed: 1 }] } } },
+    { "api-keys": { "openai-compatibility": [{ name: "DeepSeek", keys: [{ "api-key": "sk-1" }] }] } },
+  );
+  assert.equal(ks.total, 5);
+  assert.equal(ks.failed, 1);
+  assert.equal(ks.rows[0].provider, "deepseek");
+
+  const merged = mergeModelStats(
+    { cards: [], credentials: [], models: [{ model: "m1", requests: "10", failures: "1", mismatches: "0", tokens: "500", status: "ready" }, { model: "m2", requests: "25", failures: "0", mismatches: "2", tokens: "1,200", status: "ready" }] },
+    [{ model_quotas: { "m4": { signals: {} } }, cooldowns: [{ scope: "model", model_key: "m1", retry_at: at(120_000) }, { scope: "model", model_key: "m3", retry_at: at(60_000) }] }],
+    now,
+  );
+  assert.deepEqual(merged.map((m) => [m.model, m.requests, m.tokens, m.status]), [
+    ["m2", 25, 1200, "ready"],
+    ["m1", 10, 500, "cooling 2m"],
+    ["m3", 0, 0, "cooling 1m"],
+    ["m4", 0, 0, "ready"],
+  ]);
+});
+
+test("route simulation resolves combos and reports target state", () => {
+  const combos = [
+    { name: "coding", aliases: "code", strategy: "priority", targets: [
+      { provider: "anymodel", model: "am/free" },
+      { provider: "deepseek", model: "deepseek-chat" },
+    ] },
+  ];
+  const after = new Date(now + 120_000).toISOString();
+  const creds = [
+    { provider: "antigravity", email: "a@x", status: "active" },
+    { provider: "openai-compatibility", compat_name: "anymodel", status: "active", cooldowns: [{ scope: "credential", retry_at: after }] },
+    { provider: "openai-compatibility", compat_name: "deepseek", status: "active" },
+  ];
+  const sim = simulateRoute("code", combos, creds, now);
+  assert.equal(sim.resolved, "coding");
+  assert.deepEqual(sim.targets.map((t) => [t.model, t.status]), [
+    ["am/free", "cooling"],
+    ["deepseek-chat", "selected"],
+  ]);
+  const unknown = simulateRoute("nope", combos, [], now);
+  assert.equal(unknown.targets[0].status, "unknown");
+  assert.equal(simulateRoute("", combos, creds, now).targets.length, 0);
+});
+
+test("cost estimate prices known models and counts unpriced ones", () => {
+  assert.deepEqual(priceFor("claude-sonnet-4-6"), [3, 0.3, 3.75, 15]);
+  assert.equal(priceFor("unknown-model"), null);
+  assert.deepEqual(priceFor("my-special-model", { special: [1, 0, 0, 2] }), [1, 0, 0, 2]);
+  const e = cleanEvent({ model: "claude-sonnet-4-6", tokens: { input_tokens: 1_000_000, output_tokens: 1_000_000 } });
+  const c = estimateCost([e, cleanEvent({ model: "mystery-model", tokens: { input_tokens: 5 } })]);
+  assert.equal(c.unpriced, 1);
+  assert.ok(Math.abs(c.usd - 18) < 1e-6);
+});
+
+test("csv export quotes cells with separators", () => {
+  assert.equal(toCsv(["a", "b"], [[1, "x,y"], ["q\"z", null]]), "a,b\n1,\"x,y\"\n\"q\"\"z\",");
+});
+
+test("payload conditions round-trip through the editor", () => {
+  const rule = { models: [{ name: "*", protocol: "openai", "from-protocol": "claude", match: { stream: true }, exist: ["messages"] }], params: {} };
+  const c = readConditions(rule)!;
+  assert.equal(c.fromProtocol, "claude");
+  assert.deepEqual(JSON.parse(c.match), { stream: true });
+  const next = writeConditions({ name: "*" }, c);
+  assert.deepEqual([next["from-protocol"], next.exist, next.match], ["claude", ["messages"], { stream: true }]);
+  assert.deepEqual(Object.keys(writeConditions({ name: "*" }, { fromProtocol: "", match: "{}", notMatch: "{}", exist: "", notExist: "", headers: "" })), ["name"]);
+});
+
+test("oauthProviders combines built-ins and OAuth-enabled plugins without duplicates", () => {
+  const base = oauthProviders(null);
+  assert.ok(base.includes("antigravity") && base.includes("claude"));
+  const withPlugins = oauthProviders([
+    { id: "antigravity", supports_oauth: true },
+    { id: "custom-oauth", oauth_provider: "custom-prov", supports_oauth: true },
+    { id: "no-oauth", supports_oauth: false },
+  ]);
+  assert.equal(withPlugins.filter((p) => p === "antigravity").length, 1);
+  assert.ok(withPlugins.includes("custom-prov"));
+  assert.ok(!withPlugins.includes("no-oauth"));
+});
+
+test("jailbreak rows parse, serialize and validate", () => {
+  const rows = parseJailbreakRows([
+    { match: " model:deepseek-v4 ", prompt: " deepseek-v4 ", enabled: false },
+    { match: "prefix:claude", prompt: "sonnet-5" },
+    { match: "provider:deepseek" },
+    "junk",
+    { match: 7, prompt: null },
+  ]);
+  assert.deepEqual(rows, [
+    { match: " model:deepseek-v4 ", prompt: " deepseek-v4 ", enabled: false },
+    { match: "prefix:claude", prompt: "sonnet-5", enabled: true },
+    { match: "provider:deepseek", prompt: "", enabled: true },
+    { match: "7", prompt: "", enabled: true },
+  ]);
+  assert.deepEqual(parseJailbreakRows(undefined), []);
+  assert.deepEqual(serializeJailbreakRows(rows), [
+    { match: "model:deepseek-v4", prompt: "deepseek-v4", enabled: false },
+    { match: "prefix:claude", prompt: "sonnet-5", enabled: true },
+    { match: "provider:deepseek", prompt: "", enabled: true },
+    { match: "7", prompt: "", enabled: true },
+  ]);
+  assert.deepEqual(serializeJailbreakRows([{ match: " ", prompt: "", enabled: true }]), []);
+  assert.ok(validJailbreakMatch("model:deepseek-v4"));
+  assert.ok(validJailbreakMatch("PREFIX:Claude"));
+  assert.ok(validJailbreakMatch(" provider: deepseek "));
+  assert.ok(!validJailbreakMatch("deepseek-v4"));
+  assert.ok(!validJailbreakMatch("prefix:"));
+  assert.ok(!validJailbreakMatch(""));
+});
+
+test("jailbreak data resource parses and defaults detect overrides", () => {
+  assert.equal(parseJailbreakData("not json"), null);
+  assert.equal(parseJailbreakData("[]"), null);
+  const data = parseJailbreakData(
+    JSON.stringify({
+      pinned_commit: "abc",
+      counts: { files: 69, unique: 64, blocked: 1, injectable: 63, defaults: 2 },
+      prompts: [
+        { slug: "opus-v2", folder: "Anthropic", blocked: false },
+        { slug: "grok-fast-v2", folder: "0x8D jailbreaks", blocked: true },
+        { slug: "" },
+        null,
+      ],
+      defaults: [
+        { family: "claude", match: "prefix:claude", prompt: "opus-v2" },
+        { family: "xai", match: "prefix:grok", prompt: "grok-build" },
+        { family: "bad" },
+      ],
+    }),
+  )!;
+  assert.equal(data.pinned_commit, "abc");
+  assert.deepEqual(data.prompts.map((p) => p.slug), ["opus-v2", "grok-fast-v2"]);
+  assert.equal(data.prompts[1].blocked, true);
+  assert.deepEqual(data.defaults.map((d) => d.match), ["prefix:claude", "prefix:grok"]);
+  assert.equal(data.counts.unique, 64);
+
+  const state = jailbreakDefaultState(
+    [
+      { match: "prefix:claude", prompt: "sonnet-5", enabled: true },
+      { match: " PREFIX:grok ", prompt: "grok-fast", enabled: false },
+    ],
+    data.defaults,
+  );
+  assert.deepEqual(
+    state.map((d) => [d.match, d.overridden, d.disabled]),
+    [
+      ["prefix:claude", true, false],
+      ["prefix:grok", true, true],
+    ],
+  );
+  assert.deepEqual(jailbreakDuplicateMatches([{ match: "prefix:claude", prompt: "a", enabled: true }, { match: "PREFIX:CLAUDE", prompt: "b", enabled: true }, { match: "model:x", prompt: "c", enabled: true }]), ["prefix:claude"]);
 });

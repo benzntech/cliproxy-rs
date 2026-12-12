@@ -1,32 +1,40 @@
 <script lang="ts">
   import { tick, type Component } from "svelte";
   import { store, pages } from "./store.svelte";
+  import { credState, type Data } from "./core";
   import Overview from "./pages/Overview.svelte";
   import Use from "./pages/Use.svelte";
+  import Playground from "./pages/Playground.svelte";
   import Accounts from "./pages/Accounts.svelte";
   import Connect from "./pages/Connect.svelte";
   import Providers from "./pages/Providers.svelte";
+  import Routing from "./pages/Routing.svelte";
   import Keys from "./pages/Keys.svelte";
   import Models from "./pages/Models.svelte";
   import Payload from "./pages/Payload.svelte";
   import Usage from "./pages/Usage.svelte";
   import Logs from "./pages/Logs.svelte";
   import Config from "./pages/Config.svelte";
+  import Settings from "./pages/Settings.svelte";
   import Plugins from "./pages/Plugins.svelte";
   import System from "./pages/System.svelte";
+  import Palette from "./Palette.svelte";
 
   const views: Record<string, Component> = {
     overview: Overview,
     use: Use,
+    playground: Playground,
     accounts: Accounts,
     connect: Connect,
     providers: Providers,
+    routing: Routing,
     keys: Keys,
     models: Models,
     payload: Payload,
     usage: Usage,
     logs: Logs,
     config: Config,
+    settings: Settings,
     plugins: Plugins,
     system: System,
   };
@@ -38,6 +46,18 @@
   const host = location.host;
   const version = $derived(/^\d/.test(store.meta.version) ? `v${store.meta.version}` : store.meta.version);
   let menu = $state(false);
+  let palette = $state(false);
+  const health = $derived(
+    (store.creds.data || []).reduce(
+      (n: { cooling: number; failing: number }, a: Data) => {
+        const s = credState(a);
+        if (s.lamp === "warn") n.cooling++;
+        else if (s.lamp === "bad") n.failing++;
+        return n;
+      },
+      { cooling: 0, failing: 0 },
+    ),
+  );
   // After a page change, move focus to the new content (not on credential or log arguments).
   let page = store.route.page;
   $effect(() => {
@@ -75,7 +95,12 @@
 <svelte:head><title>{store.logged ? `${title} · cliproxy-rs` : "Sign in · cliproxy-rs"}</title></svelte:head>
 <svelte:window
   onkeydown={(e) => {
-    if (e.key === "Escape" && menu) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && store.logged) {
+      e.preventDefault();
+      palette = !palette;
+    } else if (e.key === "Escape" && palette) {
+      palette = false;
+    } else if (e.key === "Escape" && menu) {
       menu = false;
       document.querySelector<HTMLElement>(".menu")?.focus();
     }
@@ -141,7 +166,7 @@
               >{name}{#if id === "accounts" && store.creds.data?.length}<small
                   >{store.creds.data.length}</small
                 >{/if}</a
-            >{:else}<hr />{/if}{/each}
+            >{:else if name}<div class="nav-group">{name}</div>{:else}<hr />{/if}{/each}
       </div>
       <div class="side-foot">
         {@render theme()}
@@ -160,6 +185,14 @@
               >{host}{version ? ` · ${version}` : ""}</span
             >{:else}Connection lost{/if}
         </span>
+        {#if health.cooling || health.failing}
+          <a class="legend health" href="#accounts" title="Open Accounts"
+            >{health.cooling ? `${health.cooling} cooling` : ""}{health.cooling && health.failing ? " · " : ""}{health.failing ? `${health.failing} failing` : ""}</a
+          >
+        {/if}
+        <button class="key round quiet" aria-label="Quick jump (Command K)" title="Quick jump (⌘K)" onclick={() => (palette = true)}
+          ><svg class="i" aria-hidden="true"><use href="#i-search" /></svg></button
+        >
         <button
           class="key round menu"
           aria-label="Pages"
@@ -173,6 +206,7 @@
       </main>
     </div>
   </div>
+  <Palette bind:open={palette} />
 {/if}
 {#if store.toast}<div class="toast" role={store.toast.bad ? "alert" : "status"}>
     <span class="lamp {store.toast.bad ? 'bad' : 'ok'}"></span>{store.toast.text}

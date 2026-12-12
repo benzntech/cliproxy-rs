@@ -685,44 +685,108 @@ fn bootstrap_retries(cfg: &Config) -> usize {
         .max(0) as usize
 }
 
+fn is_combo_fallback_eligible(failure: &Failure) -> bool {
+    match failure {
+        Failure::Cooldown { .. } | Failure::Unavailable { .. } => true,
+        Failure::Exec(_) | Failure::Remote { .. } => {
+            matches!(failure.status(), 408 | 429 | 500 | 502 | 503 | 504)
+        }
+        Failure::UnknownModel(_) | Failure::ImageOnly(_) | Failure::SpeechOnly(_) => false,
+    }
+}
+
 /// Go handlers_stream.go: a stream that failed before its first payload is retried as a
 /// whole request when the status is statusless, auth, quota, timeout or 5xx.
 pub async fn run_with_bootstrap_retries(rt: &Arc<Runtime>, call: Call, trace: &Trace) -> Result<Done, Failure> {
     // Go `applyModelRouter` runs once per request, before provider resolution: a plugin
     // executor takes the request whole; a provider decision replaces the registry route.
     use crate::plugins::execution::{self as plugin_execution, Route};
+    const MAX_COMBO_FALLBACKS: usize = 6;
     let query = plugin_execution::query();
     let forced = call.forced_provider.as_deref().map(|p| p.trim().go_lower());
-    let routed = match (plugin_execution::route(rt, &call, &query, trace).await, forced) {
-        (None, _) => None,
-        // Go `validateNativeInteractionsExecution` / `providersForExecution`: a forced
-        // provider admits only a router decision for that same provider, and keeps its
-        // own route.
-        (Some(Route::Provider { provider, .. }), Some(forced)) if provider == forced => None,
-        (Some(_), Some(_)) => {
-            return Err(Failure::Exec(ExecError::local(
-                400,
-                cpa_core::exec::FailureScope::Request,
-                "agent is only supported for native interactions execution",
-            )));
-        }
-        (Some(Route::Executor(plugin)), None) => {
-            return plugin_execution::execute(rt, &call, &plugin, &query, trace).await;
-        }
-        (Some(Route::Provider { provider, model }), None) => Some((provider, model)),
-    };
-    // Go resolves providers before the lifecycle starts: an unknown model never starts one.
-    let resolved = route(rt, &rt.registry(), &call, routed.as_ref()).map_err(|e| e.failure)?;
+    let mut excluded_targets: Vec<String> = Vec::new();
+    let mut failed_target: Option<String> = None;
+    let mut last_failure: Option<Failure> = None;
+
     // The usage record's prompt prefix is the client's, before interceptors rewrite it.
     if call.operation == Operation::Generate && rt.usage_queue().accepts() {
         trace.prompt_prefix(call.entry, &call.body);
     }
-    let mut call = call;
-    let hooks = crate::plugins::interceptors::start(rt, trace, &mut call, &resolved.1).await?;
-    let result = retry_bootstrap(rt, call, trace, &resolved, hooks.as_ref()).await;
-    match hooks {
-        Some(hooks) => hooks.finish(result, trace).await,
-        None => result,
+
+    loop {
+        let routed = match (
+            plugin_execution::route_with_exclusions(
+                rt,
+                &call,
+                &query,
+                trace,
+                &excluded_targets,
+                failed_target.as_deref(),
+            )
+            .await,
+            forced.as_deref(),
+        ) {
+            (None, _) => None,
+            // Go `validateNativeInteractionsExecution` / `providersForExecution`: a forced
+            // provider admits only a router decision for that same provider, and keeps its
+            // own route.
+            (Some(Route::Provider { provider, .. }), Some(forced)) if provider == forced => None,
+            (Some(_), Some(_)) => {
+                return Err(Failure::Exec(ExecError::local(
+                    400,
+                    cpa_core::exec::FailureScope::Request,
+                    "agent is only supported for native interactions execution",
+                )));
+            }
+            (Some(Route::Executor(plugin)), None) => {
+                return plugin_execution::execute(rt, &call, &plugin, &query, trace).await;
+            }
+            (Some(Route::Provider { provider, model }), None) => Some((provider, model)),
+        };
+
+        // If we are in a fallback round and the router has no more targets, return the last failure.
+        if !excluded_targets.is_empty() && routed.is_none() {
+            return Err(last_failure.unwrap_or_else(|| Failure::Unavailable {
+                code: "auth_unavailable",
+                providers: excluded_targets,
+                model: call.model.clone(),
+                cause: Some("all combo fallback targets failed".into()),
+                retry_after: None,
+            }));
+        }
+
+        // Go resolves providers before the lifecycle starts: an unknown model never starts one.
+        let resolved = route(rt, &rt.registry(), &call, routed.as_ref()).map_err(|e| e.failure)?;
+        let mut attempt_call = call.clone();
+        let hooks = crate::plugins::interceptors::start(rt, trace, &mut attempt_call, &resolved.1).await?;
+        let result = retry_bootstrap(rt, attempt_call, trace, &resolved, hooks.as_ref()).await;
+        let result = match hooks {
+            Some(hooks) => hooks.finish(result, trace).await,
+            None => result,
+        };
+
+        match (&result, routed) {
+            (Err(failure), Some((provider, model)))
+                if forced.is_none()
+                    && excluded_targets.len() < MAX_COMBO_FALLBACKS
+                    && is_combo_fallback_eligible(failure) =>
+            {
+                let key = format!("{}/{}", provider, model.unwrap_or_else(|| call.model.clone()));
+                if excluded_targets.iter().any(|t| t == &key) {
+                    return result;
+                }
+                tracing::warn!(
+                    target = %key,
+                    status = failure.status(),
+                    attempt = excluded_targets.len() + 1,
+                    "combo target failed; trying next fallback target"
+                );
+                failed_target = Some(key.clone());
+                excluded_targets.push(key);
+                last_failure = Some(failure.clone());
+            }
+            _ => return result,
+        }
     }
 }
 
@@ -2268,7 +2332,7 @@ async fn attempt(
             t.arrived(&response.headers);
         }
         let fault = match executed {
-            Ok(response) => match finish(call, response).await {
+            Ok(response) => match finish(call.stream, response).await {
                 Ok(done) => {
                     let done = track_usage(done, tracker.take());
                     let done = if target.alias.force_mapping && !target.alias.original_alias.is_empty() {
@@ -2558,30 +2622,200 @@ fn attempt_request(
     req
 }
 
-/// Bootstraps a stream (first event before committing) or buffers a body.
-async fn finish(call: &Call, response: cpa_core::exec::ExecResponse) -> Result<Done, Fault> {
+const MAX_STREAM_PREFACE_BYTES: usize = 1024 * 1024;
+
+#[derive(Debug, PartialEq, Eq)]
+enum StreamChunkKind {
+    Preamble,
+    Content,
+    Error { status: u16, message: String },
+}
+
+fn sse_error_from_json(val: &serde_json::Value) -> Option<(u16, String)> {
+    let is_err = val.get("type").and_then(|v| v.as_str()) == Some("error") || val.get("error").is_some();
+    if !is_err {
+        return None;
+    }
+    let err_obj = val.get("error").unwrap_or(val);
+    let err_type = err_obj
+        .get("type")
+        .or_else(|| err_obj.get("code"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let msg = err_obj
+        .get("message")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .unwrap_or("upstream stream error")
+        .to_owned();
+    let lower_msg = msg.to_ascii_lowercase();
+    let status = if err_type.contains("rate_limit") || lower_msg.contains("rate limit") {
+        429
+    } else if err_type.contains("invalid_request")
+        || err_type.contains("authentication")
+        || err_type.contains("permission")
+    {
+        400
+    } else {
+        503
+    };
+    Some((status, msg))
+}
+
+fn json_has_nonempty_str(obj: &serde_json::Value, key: &str) -> bool {
+    obj.get(key).and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty())
+}
+
+fn json_sse_has_content(val: &serde_json::Value) -> bool {
+    if let Some(kind) = val.get("type").and_then(|v| v.as_str()) {
+        return match kind {
+            "ping" | "message_start" | "message_delta" => false,
+            "content_block_start" => val.get("content_block").is_some_and(|b| {
+                matches!(b.get("type").and_then(|v| v.as_str()), Some("tool_use" | "server_tool_use"))
+                    || json_has_nonempty_str(b, "text")
+                    || json_has_nonempty_str(b, "thinking")
+            }),
+            "content_block_delta" => val.get("delta").is_some_and(|d| {
+                json_has_nonempty_str(d, "text")
+                    || json_has_nonempty_str(d, "thinking")
+                    || json_has_nonempty_str(d, "partial_json")
+            }),
+            _ => true,
+        };
+    }
+    if let Some(choices) = val.get("choices").and_then(|v| v.as_array()) {
+        return choices.iter().any(|c| {
+            let finish = c.get("finish_reason").is_some_and(|v| !v.is_null());
+            let delta = c.get("delta");
+            let has_delta = delta.is_some_and(|d| {
+                json_has_nonempty_str(d, "content")
+                    || json_has_nonempty_str(d, "reasoning_content")
+                    || json_has_nonempty_str(d, "reasoning")
+                    || d.get("tool_calls").and_then(|v| v.as_array()).is_some_and(|a| !a.is_empty())
+                    || d.get("function_call").is_some_and(|v| !v.is_null())
+            });
+            finish || has_delta
+        });
+    }
+    if let Some(candidates) = val.get("candidates").and_then(|v| v.as_array()) {
+        return candidates.iter().any(|c| {
+            c.get("content")
+                .and_then(|x| x.get("parts"))
+                .and_then(|v| v.as_array())
+                .is_some_and(|p| !p.is_empty())
+        });
+    }
+    true
+}
+
+/// Classifies an SSE chunk so `finish()` can gate stream commit on the first real output.
+fn inspect_stream_chunk(bytes: &[u8]) -> StreamChunkKind {
+    let trimmed = bytes.trim_ascii();
+    if trimmed.is_empty() {
+        return StreamChunkKind::Preamble;
+    }
+    if trimmed.starts_with(b"{")
+        && let Ok(val) = serde_json::from_slice::<serde_json::Value>(trimmed)
+    {
+        return match sse_error_from_json(&val) {
+            Some((status, message)) => StreamChunkKind::Error { status, message },
+            None => StreamChunkKind::Content,
+        };
+    }
+    let mut saw_event_error = false;
+    let mut has_content = false;
+    for raw_line in bytes.split(|&b| b == b'\n') {
+        let line = raw_line.strip_suffix(b"\r").unwrap_or(raw_line).trim_ascii();
+        if line.is_empty() || line.starts_with(b":") {
+            continue;
+        }
+        if let Some(ev) = line.strip_prefix(b"event:") {
+            if ev.trim_ascii() == b"error" {
+                saw_event_error = true;
+            }
+            continue;
+        }
+        let Some(data) = line.strip_prefix(b"data:") else {
+            continue;
+        };
+        let payload = data.trim_ascii();
+        if payload == b"[DONE]" {
+            has_content = true;
+            continue;
+        }
+        if let Ok(val) = serde_json::from_slice::<serde_json::Value>(payload) {
+            if let Some((status, message)) = sse_error_from_json(&val) {
+                return StreamChunkKind::Error { status, message };
+            }
+            if saw_event_error {
+                return StreamChunkKind::Error {
+                    status: 503,
+                    message: String::from_utf8_lossy(payload).into_owned(),
+                };
+            }
+            if json_sse_has_content(&val) {
+                has_content = true;
+            }
+        } else if !payload.is_empty() {
+            has_content = true;
+        }
+    }
+    if has_content {
+        StreamChunkKind::Content
+    } else if saw_event_error {
+        StreamChunkKind::Error {
+            status: 503,
+            message: "upstream stream error".to_owned(),
+        }
+    } else {
+        StreamChunkKind::Preamble
+    }
+}
+
+/// Bootstraps a stream (first real output before committing) or buffers a body.
+async fn finish(stream_mode: bool, response: cpa_core::exec::ExecResponse) -> Result<Done, Fault> {
     match response.body {
         ResponseBody::Buffered(body) => Ok(Done::Buffered {
             headers: response.headers,
             body,
         }),
-        ResponseBody::Stream(mut stream) if call.stream => {
+        ResponseBody::Stream(mut stream) if stream_mode => {
             let bootstrap = |error| Fault {
                 error,
                 bootstrap: Some(Box::new(response.headers.clone())),
             };
-            let first = loop {
+            let mut preface = BytesMut::new();
+            loop {
                 match stream.next().await {
                     Some(Ok(bytes)) if bytes.is_empty() => continue,
-                    Some(Ok(bytes)) => break bytes,
+                    Some(Ok(bytes)) => match inspect_stream_chunk(&bytes) {
+                        StreamChunkKind::Error { status, message } => {
+                            return Err(bootstrap(ExecError::local(
+                                status,
+                                cpa_core::exec::FailureScope::Credential,
+                                message,
+                            )));
+                        }
+                        StreamChunkKind::Content => {
+                            preface.extend_from_slice(&bytes);
+                            break;
+                        }
+                        StreamChunkKind::Preamble => {
+                            preface.extend_from_slice(&bytes);
+                            if preface.len() >= MAX_STREAM_PREFACE_BYTES {
+                                break;
+                            }
+                        }
+                    },
                     Some(Err(error)) => return Err(bootstrap(error)),
                     // Go conductor_stream.go: an empty stream is a failed attempt.
                     None => return Err(bootstrap(classify::empty_stream())),
                 }
-            };
+            }
             Ok(Done::Stream {
                 headers: response.headers,
-                first: Some(first),
+                first: Some(preface.freeze()),
                 rest: stream,
             })
         }
@@ -3331,5 +3565,54 @@ mod tests {
         assert_eq!(upstream_summary(r#"{"error":"flat"}"#), "flat");
         assert_eq!(upstream_summary("plain text"), "plain text");
         assert_eq!(upstream_summary("status 500: {\"message\":\"m\"}"), "m");
+    }
+
+    #[test]
+    fn stream_chunk_inspection_gates_on_first_content_and_catches_sse_errors() {
+        assert_eq!(inspect_stream_chunk(b": keepalive\n\n"), StreamChunkKind::Preamble);
+        assert_eq!(
+            inspect_stream_chunk(b"event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"content\":[]}}\n\n"),
+            StreamChunkKind::Preamble
+        );
+        assert_eq!(
+            inspect_stream_chunk(b"event: content_block_start\ndata: {\"type\":\"content_block_start\",\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"),
+            StreamChunkKind::Preamble
+        );
+        assert_eq!(
+            inspect_stream_chunk(b"data: {\"choices\":[{\"delta\":{\"role\":\"assistant\"}}]}\n\n"),
+            StreamChunkKind::Preamble
+        );
+        assert_eq!(
+            inspect_stream_chunk(b"event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"hi\"}}\n\n"),
+            StreamChunkKind::Content
+        );
+        assert_eq!(
+            inspect_stream_chunk(b"event: content_block_start\ndata: {\"type\":\"content_block_start\",\"content_block\":{\"type\":\"tool_use\",\"id\":\"1\",\"name\":\"Bash\"}}\n\n"),
+            StreamChunkKind::Content
+        );
+        assert_eq!(
+            inspect_stream_chunk(b"event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"server_error\",\"message\":\"The upstream provider is temporarily unavailable. Try again shortly.\"}}\n\n"),
+            StreamChunkKind::Error {
+                status: 503,
+                message: "The upstream provider is temporarily unavailable. Try again shortly.".to_owned(),
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn finish_buffers_preamble_and_fails_with_bootstrap_on_pre_content_sse_error() {
+        let chunks = vec![
+            Ok(Bytes::from_static(b": keepalive\n\n")),
+            Ok(Bytes::from_static(b"event: message_start\ndata: {\"type\":\"message_start\"}\n\n")),
+            Ok(Bytes::from_static(b"event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"server_error\",\"message\":\"The upstream provider is temporarily unavailable. Try again shortly.\"}}\n\n")),
+        ];
+        let resp = cpa_core::exec::ExecResponse {
+            status: 200,
+            headers: HeaderMap::new(),
+            body: ResponseBody::Stream(futures_util::stream::iter(chunks).boxed()),
+        };
+        let err = finish(true, resp).await.err().expect("pre-content SSE error must fail");
+        assert!(err.bootstrap.is_some(), "must remain bootstrap-retryable");
+        assert_eq!(err.error.status, 503);
     }
 }

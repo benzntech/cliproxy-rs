@@ -411,6 +411,33 @@ fn hide_follows_go_bytes() {
     assert_eq!(hide("ab"), "ab");
 }
 
+#[test]
+fn antigravity_load_code_assist_uses_numeric_ide_metadata() {
+    assert_eq!(
+        LOAD_CODE_ASSIST_IDE_METADATA,
+        r#"{"metadata":{"ideType":9,"platform":2,"pluginType":2}}"#
+    );
+}
+
+#[test]
+fn default_projects_are_usable_context_but_not_provisioned() {
+    assert_eq!(valid_project(""), None);
+    for project in ["aicode-consumers", "test-project", "project-id", " AICODE-CONSUMERS "] {
+        // OmniRoute parity: the official client sends these as request context, so
+        // they must survive discovery instead of deadlocking the credential.
+        assert_eq!(valid_project(project), Some(project.trim()), "{project} must be usable");
+        assert_eq!(provisioned_project(project), None, "{project} must not be provisioned");
+        assert!(is_default_project(project), "{project} must be a default");
+    }
+    assert_eq!(valid_project("my-real-gcp-project"), Some("my-real-gcp-project"));
+    assert_eq!(
+        provisioned_project("my-real-gcp-project"),
+        Some("my-real-gcp-project")
+    );
+    assert!(!is_default_project("my-real-gcp-project"));
+}
+
+
 /// `helps.ParseRetryDelay` on recorded inputs, with Go's results
 /// (TestParseRetryDelay_HumanReadableDuration is the first). Negative Go durations
 /// clamp to zero.

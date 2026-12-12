@@ -316,7 +316,7 @@ impl AntigravityExecutor {
                 headers.set("Accept", "*/*");
                 headers.set("Content-Type", "application/json");
                 headers.set("User-Agent", user_agent);
-                let body = Bytes::from_static(br#"{"metadata":{"ideType":"ANTIGRAVITY"}}"#);
+                let body = Bytes::from_static(auth::LOAD_CODE_ASSIST_IDE_METADATA.as_bytes());
                 let upstream = proxy::send(&client, &url, headers, body, None).await.ok()?;
                 let ok = (200..300).contains(&upstream.status);
                 let data = proxy::read_all(upstream.body, usize::MAX, false).await.ok()?;
@@ -616,7 +616,7 @@ impl AntigravityExecutor {
         }
         let project = auth::project_id(credential);
         if project.is_empty() {
-            return Err(gemini::status_err(400, "antigravity auth missing project_id"));
+            return Err(gemini::status_err(400, "gcp_project_required: Antigravity requires a valid GCP Project ID"));
         }
         let derived = ag::derived_session_id(req.derived_session.as_deref());
         let body = ag::gemini_to_antigravity(model, body, project, &derived);

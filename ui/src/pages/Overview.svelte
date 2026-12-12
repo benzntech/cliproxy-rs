@@ -1,19 +1,56 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { store, every } from "../store.svelte";
-  import { buckets, sumBuckets, sum, credState, credName, provider, label, readPath, newKey, ago, strategy, flag, type Data, type Lamp } from "../core";
-  import { clientModels } from "../api";
+  import { clientModels, pluginRoute, text, base } from "../api";
+  import {
+    buckets, sumBuckets, sum, credState, credName, provider, label, readPath, newKey, ago,
+    strategy, flag, findRouterPlugin, apiKeySummary, mergeModelStats, parseOmniRouteHTML,
+    filterHealth, parseCombos, type Data, type Lamp, type OmniRouteSnapshot,
+  } from "../core";
   import { checkAll, canCheck, limits } from "../quota";
   import Grille from "../Grille.svelte";
   import Load from "../Load.svelte";
   import Meter from "../Meter.svelte";
 
-  $effect(() => every(10_000, () => store.creds.load(true)));
+  store.apiUsage.load();
+  if (!store.plugins.data) store.plugins.load();
+
+  const router = $derived(findRouterPlugin(store.plugins.data || [], store.config.data || {}));
+  const routerName = $derived(router.id === "cpa-smart-router" ? "Smart Router" : router.id);
+  let snap = $state.raw<OmniRouteSnapshot | null>(null);
+  let snapErr = $state("");
+  let refreshing = $state(false);
+  let showModels = $state(false);
+  let modelQ = $state("");
+  let modelStatus = $state("all");
+
+  async function loadRouter(reset = false) {
+    if (!router.active) return;
+    refreshing = true;
+    snapErr = "";
+    try {
+      const m = reset && !router.menuPath.startsWith("/v0/resource/") ? "POST" : "GET";
+      const r = await pluginRoute(`${router.menuPath}${reset ? "?action=reset" : ""}`, m);
+      snap = parseOmniRouteHTML(r.body);
+      if (reset) store.notify("Cooldowns and failures reset.");
+    } catch (e) {
+      snapErr = text(e);
+    } finally {
+      refreshing = false;
+    }
+  }
+  $effect(() => {
+    if (router.active) loadRouter();
+    else snap = null;
+  });
+  $effect(() => every(10_000, () => Promise.all([store.creds.load(true), store.apiUsage.load(true), router.active ? loadRouter() : Promise.resolve()])));
+
   const rows = $derived(
     (store.creds.data || []).map((a) => ({ a, b: buckets(a), s: credState(a) })),
   );
-  const traffic = $derived(sumBuckets(rows.map((r) => r.b)));
-  const max = $derived(Math.max(1, ...rows.flatMap((r) => r.b?.total || [])));
+  const keySummary = $derived(apiKeySummary(store.apiUsage.data || {}, store.config.data || {}));
+  const traffic = $derived(sumBuckets([...rows.map((r) => r.b), keySummary.buckets]));
+  const max = $derived(Math.max(1, ...rows.flatMap((r) => r.b?.total || []), ...keySummary.rows.flatMap((r) => r.buckets?.total || [])));
   const total = $derived(traffic ? sum(traffic.total) : 0);
   const failed = $derived(traffic ? sum(traffic.failed) : 0);
   const count = (lamp: string) => rows.filter((r) => r.s.lamp === lamp).length;
@@ -24,20 +61,44 @@
     })),
   );
   const routing = $derived(readPath(store.config.data || {}, "routing", {}) as Data);
+  const combos = $derived(parseCombos(readPath(store.config.data || {}, `${router.rawPath}/combos`, [])));
+  const modelRows = $derived(mergeModelStats(snap, store.creds.data || []));
+  const modelsShown = $derived(filterHealth(modelRows, modelQ, modelStatus, (r) => r.model));
+  const hasAny = $derived(rows.length > 0 || keySummary.rows.length > 0 || modelRows.length > 0 || router.active);
   const fmt = (n: number) => n.toLocaleString();
-  if (!store.plugins.data) store.plugins.load();
+  // One row per provider across OAuth accounts and API-key groups, for the summary strip.
+  const providerRows = $derived.by(() => {
+    const map = new Map<string, { provider: string; ready: number; cooling: number; failing: number; req: number }>();
+    const get = (p: string) => map.get(p) || { provider: p, ready: 0, cooling: 0, failing: 0, req: 0 };
+    for (const r of rows) {
+      const g = get(provider(r.a));
+      const lamp = r.s.lamp;
+      if (lamp === "ok") g.ready++;
+      else if (lamp === "warn") g.cooling++;
+      else if (lamp === "bad") g.failing++;
+      g.req += r.b ? sum(r.b.total) : 0;
+      map.set(g.provider, g);
+    }
+    for (const k of keySummary.rows) {
+      const g = get(k.provider);
+      g.ready += k.keys;
+      g.req += k.buckets ? sum(k.buckets.total) : 0;
+      map.set(k.provider, g);
+    }
+    return [...map.values()].sort((a, b) => b.req - a.req || a.provider.localeCompare(b.provider));
+  });
 
   // First run. The card opens when this server has no accounts and stays, in this browser, until
   // its three steps are done or it is dismissed. A server that already had accounts never shows it,
   // so an established setup looks as it always did.
   const keys = $derived(readPath(store.config.data || {}, "access/api-keys", []) as string[]);
-  const served = $derived(rows.some((r) => r.a.success || r.a.failed || (r.b && sum(r.b.total))));
+  const served = $derived(rows.some((r) => r.a.success || r.a.failed || (r.b && sum(r.b.total))) || keySummary.total > 0);
   let start = $state(flag.get("start"));
   let tested = $state(flag.get("start-test") === "1");
   let probe = $state<{ lamp: Lamp; text: string } | null>(null);
   const steps = $derived([
     {
-      done: rows.length > 0,
+      done: rows.length > 0 || keySummary.rows.length > 0,
       title: "Connect an account",
       text: "Sign in on the provider’s own page, or add a provider API key. The proxy keeps the token, never your password.",
       href: "#connect",
@@ -70,7 +131,7 @@
   const left = $derived(steps.filter((s) => !s.done).length);
   const next = $derived(steps.findIndex((s) => !s.done));
   $effect(() => {
-    if (start || !store.creds.data || store.creds.data.length) return;
+    if (start || !store.creds.data || store.creds.data.length || keySummary.rows.length) return;
     start = "open";
     flag.set("start", start);
   });
@@ -151,7 +212,7 @@
 
 <Load res={store.creds} what="Credentials">
   {#snippet children(list)}
-    {#if list.length}
+    {#if hasAny}
       <section class="window display" aria-label="Last 200 minutes">
         <div class="reading traffic">
           <span class="legend">Requests · last 200 min</span>
@@ -169,6 +230,7 @@
               count("warn") && `${count("warn")} cooling`,
               count("bad") && `${count("bad")} failing`,
               count("off") && `${count("off")} disabled`,
+              keySummary.rows.length && `${keySummary.rows.length} key provider${keySummary.rows.length > 1 ? "s" : ""}`,
             ]
               .filter(Boolean)
               .join(" · ") || "All credentials ready"}</span
@@ -189,8 +251,114 @@
           Routing <b>{strategy(routing.strategy, store.kind === "rust").name.toLowerCase()}</b>
           {#if routing.retry?.["request-retry"] !== undefined}· {routing.retry["request-retry"]} retries{/if}
           {#if routing["session-affinity"]}· session affinity{/if}
+          {#if router.active}· <a href="#routing">{routerName} ({combos.length} combos)</a>{/if}
         </p>
       </section>
+
+      {#if providerRows.length}
+        <section class="section">
+          <div class="section-head">
+            <h2>Providers <span>{providerRows.length}</span></h2>
+            <a class="key quiet small" href="#providers">Manage <svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-chevron" /></svg></a>
+          </div>
+          <p class="row legend"><span>Endpoints</span>
+            <button class="chip" onclick={() => store.act(() => navigator.clipboard.writeText(`${base}/v1`), "Copied.")}>{base}/v1</button>
+            <button class="chip" onclick={() => store.act(() => navigator.clipboard.writeText(`${base}/v1/messages`), "Copied.")}>{base}/v1/messages</button>
+            {#if combos.length && router.active}<a class="chip" href="#routing">{combos.length} combo{combos.length > 1 ? "s" : ""}</a>{/if}
+          </p>
+          <ul class="list">
+            {#each providerRows as p (p.provider)}
+              <li>
+                <a class="item usage-row" href="#accounts">
+                  <span class="name grow"><strong>{label(p.provider)}</strong><small>{[p.ready && `${p.ready} ready`, p.cooling && `${p.cooling} cooling`, p.failing && `${p.failing} failing`].filter(Boolean).join(" · ") || "no accounts"}</small></span>
+                  <span class="num count">{fmt(p.req)}</span>
+                  <span class="state-label">{p.failing ? "Needs attention" : p.cooling ? "Cooling" : "Ready"}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if snap?.cards.length}
+        <section class="section">
+          <div class="section-head">
+            <h2>Router summary</h2>
+            <button class="key quiet small" disabled={refreshing} onclick={() => loadRouter()}>{refreshing ? "Refreshing…" : "Refresh"}</button>
+            <button class="key quiet small" disabled={refreshing || store.busy} onclick={() => loadRouter(true)}>Reset cooldowns</button>
+            <a class="key quiet small" href="#routing">Routing & combos <svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-chevron" /></svg></a>
+          </div>
+          <div class="chips">
+            {#each snap.cards as card}<span class="chip">{card.label}: <strong>{card.value}</strong></span>{/each}
+          </div>
+        </section>
+      {:else if snapErr}
+        <p class="note error"><span class="lamp bad"></span>{routerName}: {snapErr}</p>
+      {/if}
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Model statistics{#if modelRows.length} <span>{modelsShown.length}</span>{/if}</h2>
+          {#if modelRows.length}
+            <button class="key quiet small" onclick={() => (showModels = !showModels)}>{showModels ? "Hide table" : `Show ${modelRows.length} models`}</button>
+          {/if}
+          <a class="key quiet small" href="#usage">Live usage</a>
+          <a class="key quiet small" href="#routing">Combos & Routing <svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-chevron" /></svg></a>
+        </div>
+        {#if modelRows.length && showModels}
+          <div class="row">
+            <input class="grow" placeholder="Filter models…" bind:value={modelQ} />
+            {#each ["all", "ready", "cooling"] as st}
+              <button type="button" class="key small {modelStatus === st ? 'primary' : ''}" onclick={() => (modelStatus = st)}>{st}</button>
+            {/each}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th class="count">Req</th><th class="count">Fail</th><th class="count">Mismatch</th><th class="count">Tokens</th><th>Status</th></tr></thead>
+              <tbody>
+                {#each modelsShown as m (m.model)}
+                  <tr>
+                    <td><code>{m.model}</code></td>
+                    <td class="num count">{fmt(m.requests)}</td>
+                    <td class="num count">{fmt(m.failures)}</td>
+                    <td class="num count">{fmt(m.mismatches)}</td>
+                    <td class="num count">{fmt(m.tokens)}</td>
+                    <td><span class="lamp {m.status.toLowerCase() === 'ready' ? 'ok' : 'warn'}"></span> {m.status}</td>
+                  </tr>
+                {:else}
+                  <tr><td colspan="6" class="muted">No models match.</td></tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {:else if !modelRows.length}
+          <p class="muted">
+            {#if router.active}No model requests recorded by {routerName} yet.{:else}Enable a router plugin on <a href="#plugins">Plugins</a> for cumulative per-model statistics, or open <a href="#usage">Usage</a> for live per-request model stats.{/if}
+          </p>
+        {/if}
+      </section>
+
+      {#if keySummary.rows.length}
+        <section class="section">
+          <div class="section-head">
+            <h2>Provider API keys <span>{keySummary.rows.length}</span></h2>
+            <a class="key quiet small" href="#providers">Manage <svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-chevron" /></svg></a>
+          </div>
+          <ul class="list creds">
+            {#each keySummary.rows as k (k.provider)}
+              <li>
+                <a class="item" href="#providers">
+                  <span class="lamp {k.keys ? 'ok' : 'off'}"></span>
+                  <span class="name grow"><strong>{label(k.provider)}</strong><small>{k.keys} key{k.keys === 1 ? "" : "s"}{k.success + k.failed ? ` · ${fmt(k.success)} ok · ${fmt(k.failed)} failed` : ""}</small></span>
+                  {#if k.buckets}<Grille data={k.buckets} {max} />{:else}<span class="legend">No recent traffic</span>{/if}
+                  <span class="num count">{k.buckets ? fmt(sum(k.buckets.total)) : "—"}</span>
+                  <span class="state-label">{k.failed && k.buckets && sum(k.buckets.failed) ? `${sum(k.buckets.failed)} failed` : "Active"}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
 
       <section class="section">
         <div class="section-head">
@@ -208,7 +376,7 @@
                 <a class="item" href={`#accounts/${encodeURIComponent(r.a.id || r.a.name)}`}>
                   <span class="lamp {r.s.lamp}"></span>
                   <span class="name grow"
-                    ><strong>{credName(r.a)}</strong><small>{r.a.note || r.a.name}</small></span
+                    ><strong>{credName(r.a)}</strong><small>{r.a.note || label(provider(r.a))}</small></span
                   >
                   {#if r.b}<Grille data={r.b} {max} />{:else}<span class="legend">No history reported</span>{/if}
                   <span class="num count">{r.b ? fmt(sum(r.b.total)) : "—"}</span>

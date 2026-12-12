@@ -1,0 +1,208 @@
+{
+  "schema_version": 3,
+  "latest_audit": "health cooldown auth=1255*** pool=account reason=403 forbidden cooldown",
+  "latest_result": {
+    "snapshot": {
+      "decided_at": "0001-01-01T00:00:00Z",
+      "total_items": 0,
+      "items": null
+    },
+    "event": {
+      "action": "",
+      "total_changes": 0,
+      "changes": null
+    },
+    "changes": null,
+    "transitions": {
+      "details": null,
+      "totals": {
+        "attempted": 0,
+        "no_change": 0,
+        "committed": 0,
+        "failed": 0,
+        "conflicts": 0,
+        "uncertain": 0
+      }
+    },
+    "record": {
+      "status": ""
+    },
+    "attempted": 0,
+    "succeeded": 0,
+    "failed": 0,
+    "skipped": 0,
+    "no_change": 0,
+    "conflicts": 0,
+    "uncertain": 0
+  },
+  "run_history": [
+    {
+      "kind": "cooldown",
+      "trigger": "forbidden_403",
+      "at": "2026-12-01T03:11:59.067822Z",
+      "attempted": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 0,
+      "no_change": 0,
+      "conflicts": 0,
+      "uncertain": 0,
+      "message": "health cooldown auth=1255*** pool=account reason=403 forbidden cooldown",
+      "snapshot": {
+        "decided_at": "2026-12-01T03:11:59.064983Z",
+        "total_items": 1,
+        "items": [
+          {
+            "name": "anti***",
+            "auth_index": "1255***",
+            "account": "prof***",
+            "email": "prof***",
+            "provider": "antigravity",
+            "type": "antigravity",
+            "status": "active",
+            "host": {
+              "priority": 0,
+              "priority_missing": true,
+              "disabled": false
+            },
+            "target": {
+              "priority": -1,
+              "disabled": false
+            },
+            "reason": "403 forbidden cooldown",
+            "cooldown_until": "2026-12-02T03:11:59.064983Z",
+            "is_boosted": false,
+            "urgency": 0,
+            "r7d": 0,
+            "t7d": 0,
+            "r5h": 0,
+            "t5h": 0,
+            "cycle_burn_rate": 0,
+            "t_required": 0,
+            "quota_windows": {
+              "gemini_5h": {},
+              "gemini_7d": {},
+              "claude_5h": {},
+              "claude_7d": {}
+            }
+          }
+        ]
+      },
+      "record": {
+        "status": "persisted"
+      }
+    },
+    {
+      "kind": "cooldown",
+      "trigger": "forbidden_403",
+      "at": "2026-12-01T03:08:36.925718Z",
+      "attempted": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 0,
+      "no_change": 0,
+      "conflicts": 0,
+      "uncertain": 0,
+      "message": "health cooldown auth=ed45*** pool=account reason=403 forbidden cooldown",
+      "snapshot": {
+        "decided_at": "2026-12-01T03:08:36.923836Z",
+        "total_items": 1,
+        "items": [
+          {
+            "name": "anti***",
+            "auth_index": "ed45***",
+            "account": "fest***",
+            "email": "fest***",
+            "provider": "antigravity",
+            "type": "antigravity",
+            "status": "active",
+            "host": {
+              "priority": 0,
+              "priority_missing": true,
+              "disabled": false
+            },
+            "target": {
+              "priority": -1,
+              "disabled": false
+            },
+            "reason": "403 forbidden cooldown",
+            "cooldown_until": "2026-12-02T03:08:36.923836Z",
+            "is_boosted": false,
+            "urgency": 0,
+            "r7d": 0,
+            "t7d": 0,
+            "r5h": 0,
+            "t5h": 0,
+            "cycle_burn_rate": 0,
+            "t_required": 0,
+            "quota_windows": {
+              "gemini_5h": {},
+              "gemini_7d": {},
+              "claude_5h": {},
+              "claude_7d": {}
+            }
+          }
+        ]
+      },
+      "record": {
+        "status": "persisted"
+      }
+    },
+    {
+      "kind": "cooldown",
+      "trigger": "forbidden_403",
+      "at": "2026-12-01T03:08:36.159528Z",
+      "attempted": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 0,
+      "no_change": 0,
+      "conflicts": 0,
+      "uncertain": 0,
+      "message": "health cooldown auth=ba73*** pool=account reason=403 forbidden cooldown",
+      "snapshot": {
+        "decided_at": "2026-12-01T03:08:36.15673Z",
+        "total_items": 1,
+        "items": [
+          {
+            "name": "anti***",
+            "auth_index": "ba73***",
+            "account": "elis***",
+            "email": "elis***",
+            "provider": "antigravity",
+            "type": "antigravity",
+            "status": "active",
+            "host": {
+              "priority": 0,
+              "priority_missing": true,
+              "disabled": false
+            },
+            "target": {
+              "priority": -1,
+              "disabled": false
+            },
+            "reason": "403 forbidden cooldown",
+            "cooldown_until": "2026-12-02T03:08:36.15673Z",
+            "is_boosted": false,
+            "urgency": 0,
+            "r7d": 0,
+            "t7d": 0,
+            "r5h": 0,
+            "t5h": 0,
+            "cycle_burn_rate": 0,
+            "t_required": 0,
+            "quota_windows": {
+              "gemini_5h": {},
+              "gemini_7d": {},
+              "claude_5h": {},
+              "claude_7d": {}
+            }
+          }
+        ]
+      },
+      "record": {
+        "status": "persisted"
+      }
+    }
+  ]
+}

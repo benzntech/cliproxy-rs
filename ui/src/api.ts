@@ -119,6 +119,156 @@ export async function clientModels(clientKey: string): Promise<string[]> {
   return ((await r.json()).data || []).map((m: Data) => String(m.id));
 }
 
+/** Fetches a plugin-registered route (under /v0/resource/... or /v0/management/...) using the in-memory key. */
+export async function pluginRoute(path: string, method = "GET"): Promise<{ contentType: string; body: string }> {
+  if (!key) throw new Error("Sign in with your management key.");
+  const p = path.startsWith("/") ? path : `/${path}`;
+  const url = p.startsWith("/v0/") ? `${base}${p}` : `${base}/v0/management${p}`;
+  const r = await fetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(30_000),
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (r.status === 401) hooks.unauthorized();
+  const body = await r.text();
+  if (!r.ok) throw new Error(body || `HTTP ${r.status}`);
+  return { contentType: r.headers.get("content-type") || "text/plain", body };
+}
+
+/** Sends a non-streaming /v1/chat/completions probe using a client key. */
+export async function testChat(clientKey: string, model: string, prompt: string): Promise<{ model: string; reply: string; ms: number }> {
+  const t0 = performance.now();
+  const r = await fetch(`${base}/v1/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${clientKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], max_tokens: 128 }),
+    signal: AbortSignal.timeout(30_000),
+    cache: "no-store",
+  });
+  const ms = Math.round(performance.now() - t0);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data?.error?.message || `HTTP ${r.status}`);
+  const reply = String(data?.choices?.[0]?.message?.content ?? "");
+  return { model: String(data?.model || model), reply, ms };
+}
+
+export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
+export type ChatMetrics = { ttft: number | null; ms: number; input: number; output: number; model: string };
+/**
+ * Streams a /v1/chat/completions request with a client key, calling `onText` with the reply
+ * so far and resolving once with its timings and usage. `signal` cancels the request; that
+ * rejects with an AbortError the caller can treat as a stop, not a failure.
+ */
+export async function sseChat(
+  clientKey: string,
+  model: string,
+  messages: ChatMessage[],
+  onText: (text: string) => void,
+  signal?: AbortSignal,
+  params: { temperature?: number; max_tokens?: number } = {},
+): Promise<ChatMetrics> {
+  const t0 = performance.now();
+  const body: Record<string, unknown> = { model, messages, stream: true, stream_options: { include_usage: true } };
+  if (params.temperature !== undefined) body.temperature = params.temperature;
+  if (params.max_tokens) body.max_tokens = params.max_tokens;
+  const r = await fetch(`${base}/v1/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${clientKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+    cache: "no-store",
+  });
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}));
+    throw new Error(data?.error?.message || `HTTP ${r.status}`);
+  }
+  if (!r.body) throw new Error("The proxy sent no stream body.");
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  let raw = "";
+  let text = "";
+  let ttft: number | null = null;
+  let input = 0;
+  let output = 0;
+  let resolved = model;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    raw += decoder.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = raw.indexOf("\n")) >= 0) {
+      const line = raw.slice(0, nl).trim();
+      raw = raw.slice(nl + 1);
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (data === "[DONE]") continue;
+      let chunk: any;
+      try {
+        chunk = JSON.parse(data);
+      } catch {
+        continue;
+      }
+      resolved = String(chunk?.model || resolved);
+      const delta = chunk?.choices?.[0]?.delta?.content;
+      if (typeof delta === "string" && delta) {
+        if (ttft === null) ttft = Math.round(performance.now() - t0);
+        text += delta;
+        onText(text);
+      }
+      const usage = chunk?.usage;
+      if (usage) {
+        input = Number(usage.prompt_tokens) || input;
+        output = Number(usage.completion_tokens) || output;
+      }
+    }
+  }
+  return { ttft, ms: Math.round(performance.now() - t0), input, output: output || Math.ceil(text.length / 4), model: resolved };
+}
+
+export type RawResult = { status: number; ms: number; headers: [string, string][]; body: string };
+/**
+ * Sends an arbitrary body to a client-key data-plane path (`/v1/...`, `/v1beta/...`) and
+ * returns the raw status, headers and text. Used by the Playground's protocol tester.
+ */
+export async function rawClientCall(clientKey: string, path: string, method = "POST", body?: string, signal?: AbortSignal): Promise<RawResult> {
+  const t0 = performance.now();
+  const r = await fetch(`${base}${path.startsWith("/") ? path : `/${path}`}`, {
+    method,
+    headers: { Authorization: `Bearer ${clientKey}`, "x-api-key": clientKey, "x-goog-api-key": clientKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
+    body: method === "GET" ? undefined : body || "{}",
+    signal,
+    cache: "no-store",
+  });
+  const text = await r.text();
+  return { status: r.status, ms: Math.round(performance.now() - t0), headers: [...r.headers], body: text };
+}
+
+/** The four wire formats the proxy accepts on its client routes, with a sample body each. */
+export const PROTOCOLS = [
+  { id: "chat", name: "OpenAI Chat", method: "POST", path: "/v1/chat/completions" },
+  { id: "responses", name: "OpenAI Responses", method: "POST", path: "/v1/responses" },
+  { id: "messages", name: "Anthropic Messages", method: "POST", path: "/v1/messages" },
+  { id: "gemini", name: "Gemini", method: "POST", path: "/v1beta/models/{model}:generateContent" },
+] as const;
+export function protocolBody(id: (typeof PROTOCOLS)[number]["id"], model: string, prompt: string): string {
+  const text = prompt || "Hello";
+  switch (id) {
+    case "responses":
+      return JSON.stringify({ model, input: text, max_output_tokens: 128 }, null, 2);
+    case "messages":
+      return JSON.stringify({ model, max_tokens: 128, messages: [{ role: "user", content: text }] }, null, 2);
+    case "gemini":
+      return JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { maxOutputTokens: 128 } }, null, 2);
+    default:
+      return JSON.stringify({ model, max_tokens: 128, messages: [{ role: "user", content: text }] }, null, 2);
+  }
+}
+/** The protocol's real URL, with `{model}` filled in for Gemini. */
+export const protocolPath = (id: string, model: string) =>
+  PROTOCOLS.find((p) => p.id === id)?.path.replace("{model}", encodeURIComponent(model || "MODEL")) || "/v1/chat/completions";
+
 export async function configValue(path: string, fallback: unknown) {
   try {
     return await api(path);

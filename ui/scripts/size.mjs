@@ -10,10 +10,16 @@
 // 2026-11-18 to 53,800 B for the owner-approved quick start fix: the Add group form takes a
 // model and alias, and the Claude Code and Codex CLI setup names the model, copies the Codex
 // config and its key separately, and waits for a model before it copies.
+// Raised on 2026-12-09 to 64,000 B for full OmniRoute settings (health-first, Laya, guards,
+// target weights), combo target autocomplete, Test combo playground, and health table filters,
+// to 66,500 B for Overview model statistics, API-key provider traffic and cpa-smart-router
+// support, and to 88,000 B for the OmniRoute parity pass: Playground (Chat/Compare/Protocol),
+// Cmd+K palette, 35 provider presets with advanced group fields, route simulator, usage
+// breakdown + cost estimator, logs/payload editors, and structured Settings forms.
 import { readdirSync, readFileSync, copyFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-const BUDGET = { js: 53_800, css: 6_853 };
+const BUDGET = { js: 88_000, css: 7_000 };
 
 copyFileSync("dist/index.html", "dist/management.html");
 const html = readFileSync("dist/index.html", "utf8");

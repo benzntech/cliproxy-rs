@@ -1,4 +1,5 @@
 {
+  "_note": "onboardUser bodies were re-recorded with the numeric client profile (ideType/platform/pluginType). Go's reference sent ide_type/ide_name/ide_version strings, which Google rejects on the IDE onboarding path. See .specify/specs/010-cliproxy-antigravity-runtime-recovery.",
   "auth": [
     {
       "name": "complete_basic",
@@ -27,7 +28,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -65,18 +66,18 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-1",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -107,7 +108,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -145,18 +146,18 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-2",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -187,7 +188,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -225,18 +226,18 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-pid",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -275,7 +276,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -313,7 +314,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -340,7 +341,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"standard-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"standard-tier\"}"
         },
         {
           "method": "POST",
@@ -367,18 +368,18 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"standard-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"standard-tier\"}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-3",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -413,7 +414,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -451,7 +452,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -478,18 +479,18 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"g1-pro-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"g1-pro-tier\"}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-4",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -524,7 +525,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -562,7 +563,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -589,18 +590,18 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-5",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -635,7 +636,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -673,7 +674,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -700,7 +701,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: http 400: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
@@ -736,7 +737,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -774,7 +775,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -801,7 +802,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: no project_id in response"
@@ -853,7 +854,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -891,7 +892,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -918,7 +919,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         },
         {
           "method": "POST",
@@ -945,7 +946,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         },
         {
           "method": "POST",
@@ -972,7 +973,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         },
         {
           "method": "POST",
@@ -999,7 +1000,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         },
         {
           "method": "POST",
@@ -1026,7 +1027,7 @@
               "gl-node/22.21.1"
             ]
           ],
-          "body": "{\"metadata\":{\"ide_name\":\"antigravity\",\"ide_type\":\"ANTIGRAVITY\",\"ide_version\":\"2.9.1\"},\"tier_id\":\"free-tier\"}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2},\"tier_id\":\"free-tier\"}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: onboard user did not complete after 5 attempts"
@@ -1050,7 +1051,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         }
       ],
       "error": "antigravity: token exchange failed: antigravity token exchange: request failed: status 400: {\"error\":\"invalid_grant\"}"
@@ -1074,7 +1075,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         }
       ],
       "error": "antigravity: token exchange failed: antigravity token exchange: request failed: status 401"
@@ -1106,7 +1107,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1144,18 +1145,18 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "file_name": "antigravity-user@example.com.json",
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-6",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -1178,7 +1179,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         }
       ],
       "error": "antigravity: token exchange failed: antigravity token exchange: decode response: json: cannot unmarshal string into Go struct field TokenResponse.expires_in of type int64"
@@ -1202,7 +1203,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         }
       ],
       "error": "antigravity: token exchange returned empty access token"
@@ -1230,7 +1231,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1273,7 +1274,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1320,7 +1321,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1358,7 +1359,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: request failed with status 500: backend error"
@@ -1390,7 +1391,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1428,7 +1429,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: decode response: unexpected end of JSON input"
@@ -1460,7 +1461,7 @@
               "application/x-www-form-urlencoded"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026code=4%2Ffake-code\u0026grant_type=authorization_code\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&code=4%2Ffake-code&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
         },
         {
           "method": "GET",
@@ -1498,7 +1499,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "error": "antigravity: failed to fetch project ID: decode response: json: cannot unmarshal array into Go value of type map[string]interface {}"
@@ -1541,13 +1542,13 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "result": {
         "access_token": "ya29.fake-old",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "project_id": "proj-p1",
         "refresh_token": "1//fake-refresh",
         "type": "antigravity"
@@ -1591,7 +1592,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         },
         {
           "method": "POST",
@@ -1614,17 +1615,17 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-p2",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -1665,7 +1666,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         },
         {
           "method": "POST",
@@ -1688,17 +1689,17 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "result": {
         "access_token": "ya29.only-access",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 60,
         "project_id": "proj-p3",
         "refresh_token": "1//fake-refresh",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -1744,7 +1745,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         },
         {
           "method": "POST",
@@ -1767,7 +1768,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -1790,10 +1791,10 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
-      "error": "antigravity auth missing project_id: request failed with status 404: second",
+      "error": "gcp_project_required: Antigravity requires a valid GCP Project ID: request failed with status 404: second",
       "status": 404
     },
     {
@@ -1838,7 +1839,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         },
         {
           "method": "POST",
@@ -1861,7 +1862,7 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         },
         {
           "method": "POST",
@@ -1884,17 +1885,17 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-late",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -1950,11 +1951,11 @@
               "antigravity/hub/2.9.1 darwin/arm64"
             ]
           ],
-          "body": "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+          "body": "{\"metadata\":{\"ideType\":9,\"platform\":2,\"pluginType\":2}}"
         }
       ],
-      "error": "antigravity auth missing project_id: request failed with status 403: {\"error\":{\"code\":403,\"message\":\"denied\"}}",
-      "status": 403
+      "error": "gcp_project_required: Antigravity requires a valid GCP Project ID: request failed with status 403: {\"error\":{\"code\":403,\"message\":\"denied\"}}",
+      "status": 422
     },
     {
       "name": "prepare_refresh_rate_limited",
@@ -1990,7 +1991,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         }
       ],
       "error": "{\"error\":{\"code\":429,\"message\":\"slow down\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"7.5s\"}]}}",
@@ -2031,7 +2032,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         }
       ],
       "error": "{\"error\":{\"message\":\"Please retry after 12s.\"}}",
@@ -2088,17 +2089,17 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         }
       ],
       "result": {
         "access_token": "ya29.fake-new",
         "email": "user@example.com",
-        "expired": "\u003cclock\u003e",
+        "expired": "<clock>",
         "expires_in": 3599,
         "project_id": "proj-x",
         "refresh_token": "1//fake-refresh-new",
-        "timestamp": "\u003cclock\u003e",
+        "timestamp": "<clock>",
         "type": "antigravity"
       }
     },
@@ -2137,7 +2138,7 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         }
       ],
       "error": "{\"error\":\"invalid_grant\",\"error_description\":\"Token has been expired or revoked.\"}",
@@ -2178,16 +2179,16 @@
               "Go-http-client/2.0"
             ]
           ],
-          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026client_secret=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\u0026grant_type=refresh_token\u0026refresh_token=1%2F%2Ffake-refresh"
+          "body": "client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&client_secret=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&grant_type=refresh_token&refresh_token=1%2F%2Ffake-refresh"
         }
       ],
       "error": "json: cannot unmarshal number into Go struct field antigravityTokenRefreshData.access_token of type string"
     }
   ],
   "auth_urls": {
-    "a b\u0026c|http://127.0.0.1:9/cb?x=1": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline\u0026client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026prompt=consent\u0026redirect_uri=http%3A%2F%2F127.0.0.1%3A9%2Fcb%3Fx%3D1\u0026response_type=code\u0026scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs\u0026state=a+b%26c",
-    "st4te|http://localhost:51121/oauth-callback": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline\u0026client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026prompt=consent\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback\u0026response_type=code\u0026scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs\u0026state=st4te",
-    "s| ": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline\u0026client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com\u0026prompt=consent\u0026redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback\u0026response_type=code\u0026scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs\u0026state=s"
+    "a b&c|http://127.0.0.1:9/cb?x=1": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&prompt=consent&redirect_uri=http%3A%2F%2F127.0.0.1%3A9%2Fcb%3Fx%3D1&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs&state=a+b%26c",
+    "st4te|http://localhost:51121/oauth-callback": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&prompt=consent&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs&state=st4te",
+    "s| ": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&prompt=consent&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs&state=s"
   },
   "executor": [
     {
@@ -2215,10 +2216,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 302\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hello ag basic\"}]}],\"generationConfig\":{\"temperature\":0.5},\"sessionId\":\"-1137868040254948443\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-7f3960cb-3fb1-4ca0-abdf-6d0cf99f9ead\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2255,10 +2256,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 427\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"I start\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"then you\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"and I end\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"\"}]}],\"sessionId\":\"-7225943068415505294\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-c44d836e-0f15-441c-bdd6-eb1d53640c7d\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2295,10 +2296,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 887\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"weather in paris ag\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"responseSchema\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"t\":{\"type\":\"number\",\"description\":\"exclusiveMinimum: 0\"}}}},\"systemInstruction\":{\"role\":\"user\",\"parts\":[{\"text\":\"Be terse.\"}]},\"tools\":[{\"functionDeclarations\":[{\"name\":\"get_weather\",\"description\":\"Weather\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"format: city-name (default: Paris)\"},\"days\":{\"type\":\"integer\",\"description\":\"minimum: 1 ((nullable))\",\"nullable\":true}},\"required\":[\"city\"],\"description\":\"No extra properties allowed\"}}]}],\"sessionId\":\"-6468426952909386008\"},\"model\":\"gemini-3.1-pro-low\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-e12c6f50-b682-4379-9e7f-a845fb938765\"}",
-      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi \u003cthere\u003e \u0026 bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
+      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi <there> & bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2335,10 +2336,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 352\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"responses ag hello\"}]}],\"generationConfig\":{\"thinkingConfig\":{\"thinkingLevel\":\"high\",\"includeThoughts\":true}},\"sessionId\":\"-401588667278162262\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-0cacf66c-f6e7-41cb-b082-0d4d745463f4\"}",
-      "output": "{\"id\":\"resp_resp-1\",\"object\":\"response\",\"created_at\":1791068684,\"status\":\"completed\",\"background\":false,\"error\":null,\"incomplete_details\":null,\"max_output_tokens\":64,\"model\":\"gemini-3-flash\",\"reasoning\":{\"effort\":\"high\"},\"output\":[{\"id\":\"msg_resp-1_0\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}],\"role\":\"assistant\"}],\"usage\":{\"input_tokens\":11,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":9,\"output_tokens_details\":{\"reasoning_tokens\":2},\"total_tokens\":18}}",
+      "output": "{\"id\":\"resp_resp-1\",\"object\":\"response\",\"created_at\":1791068684,\"status\":\"completed\",\"background\":false,\"error\":null,\"incomplete_details\":null,\"max_output_tokens\":64,\"model\":\"gemini-3-flash\",\"reasoning\":{\"effort\":\"high\"},\"output\":[{\"id\":\"msg_resp-1_0\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Hi <there> & bye\"}],\"role\":\"assistant\"}],\"usage\":{\"input_tokens\":11,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":9,\"output_tokens_details\":{\"reasoning_tokens\":2},\"total_tokens\":18}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2573,7 +2574,7 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "error": {
         "status": 429,
@@ -2606,10 +2607,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 276\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"cooldown other model\"}]}],\"sessionId\":\"-3529069808731918138\"},\"model\":\"gemini-3.1-flash-lite\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-844ba37e-7f49-47f9-85b5-08338a1478dc\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2692,10 +2693,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 266\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"no cooldown second\"}]}],\"sessionId\":\"-846314897855849693\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-6b6a60ae-05e8-41ac-9acc-a892b92c3be2\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2866,10 +2867,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/1.23.2 windows/amd64\r\nContent-Length: 259\r\nAuthorization: Bearer override\r\nContent-Type: application/json\r\nX-Extra: extra-value\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"headers ag\"}]}],\"sessionId\":\"-4742161210160198701\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-a3542476-47c5-430e-bf64-5aa374f97966\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2906,10 +2907,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: curl/8\r\nContent-Length: 265\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"metadata base ag\"}]}],\"sessionId\":\"-5695055808402252343\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-c19e6242-32d4-4c35-8166-4c9a17cec090\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -2946,7 +2947,7 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "error": {
         "status": 400,
@@ -2988,10 +2989,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 603\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"tools ag names\"}]},{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"name\":\"alpha\",\"args\":{}},\"thoughtSignature\":\"skip_thought_signature_validator\"},{\"functionCall\":{\"name\":\"beta\",\"args\":{}}}]},{\"parts\":[{\"functionResponse\":{\"name\":\"alpha\",\"response\":{}}},{\"functionResponse\":{\"name\":\"beta\",\"response\":{}}}],\"role\":\"model\"},{\"role\":\"user\",\"parts\":[{\"text\":\"next\"}]}],\"sessionId\":\"-1867216872732747722\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-1c28d32d-aa9c-4512-b30a-c8e62962ad32\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3028,10 +3029,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 519\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"degrade ag\"}]},{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"id\":\"call_e0a5ce954601\",\"name\":\"f\",\"args\":{\"a\":1}},\"thoughtSignature\":\"skip_thought_signature_validator\"}]},{\"parts\":[{\"functionResponse\":{\"id\":\"call_e0a5ce954601\",\"name\":\"f\",\"response\":{\"ok\":true}}}],\"role\":\"model\"}],\"sessionId\":\"-5677736788595610765\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-fc566f72-79e9-46a3-af22-39652f76a7f8\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3108,10 +3109,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 282\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"oss ag\"}]}],\"generationConfig\":{},\"sessionId\":\"-7916502601053674293\"},\"model\":\"gpt-oss-120b-medium\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-a20edb44-fbfb-424c-8464-697403e7b6ec\"}",
-      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi \u003cthere\u003e \u0026 bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
+      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi <there> & bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3149,10 +3150,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 338\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"no user text\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"\"}]}],\"sessionId\":\"-8150547463814561382\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-914fba43-e9d6-4aa9-b9d2-2de179ed1cb1\"}",
-      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi \u003cthere\u003e \u0026 bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
+      "output": "{\"id\":\"resp-1\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"gemini-3-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hi <there> & bye\",\"reasoning_content\":null,\"tool_calls\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"completion_tokens\":9,\"total_tokens\":18,\"prompt_tokens\":11,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3190,10 +3191,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 343\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"sessionId\":\"ignored-top\",\"request\":{\"sessionId\":\"  \"},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"explicit session ag\"}]}],\"toolConfig\":{\"functionCallingConfig\":{\"mode\":\"AUTO\"}}},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-426d369c-aee0-4c96-b61f-de0ef06d8245\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3231,10 +3232,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent?$alt=json+pretty HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 255\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"alt ag\"}]}],\"sessionId\":\"-6263455327807669299\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-a72f8896-534d-4499-a3f8-06c991ca695b\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3272,10 +3273,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
-      "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 362\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"systemInstruction\":{\"parts\":[{\"text\":\"You are C​laude Code with a S​ECRET plan.\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"sensitive ag Claude Code\"}]}],\"sessionId\":\"-9037546736150641297\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-c135e0a4-ba0b-4fa7-9c88-7788a2da9e32\"}",
-      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
+      "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 362\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"systemInstruction\":{\"parts\":[{\"text\":\"You are C\u200blaude Code with a S\u200bECRET plan.\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"sensitive ag Claude Code\"}]}],\"sessionId\":\"-9037546736150641297\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-c135e0a4-ba0b-4fa7-9c88-7788a2da9e32\"}",
+      "output": "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3311,11 +3312,11 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "error": {
         "status": 400,
-        "message": "antigravity auth missing project_id"
+        "message": "gcp_project_required: Antigravity requires a valid GCP Project ID"
       },
       "usage": {
         "input_tokens": 0,
@@ -3353,10 +3354,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 361\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"model\":\"gemini-3-flash\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"sig ag\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"ok\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"again\"}]}],\"generationConfig\":{},\"sessionId\":\"-6657740543432684677\"},\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"project\":\"proj-ag\",\"requestId\":\"agent-0ccd4e13-b95d-4d28-9718-c9473a10daa8\"}",
-      "output": "{\"id\":\"resp-1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemini-3-flash\",\"content\":[{\"type\":\"text\",\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":11,\"output_tokens\":9}}",
+      "output": "{\"id\":\"resp-1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"gemini-3-flash\",\"content\":[{\"type\":\"text\",\"text\":\"Hi <there> & bye\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":11,\"output_tokens\":9}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -3473,10 +3474,10 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "request": "POST /v1internal:generateContent HTTP/1.1\r\nHost: UPSTREAM\r\nUser-Agent: antigravity/hub/2.9.1 darwin/arm64\r\nContent-Length: 407\r\nAuthorization: Bearer ya29.fake-ag\r\nContent-Type: application/json\r\nAccept-Encoding: gzip\r\n\r\n{\"project\":\"proj-ag\",\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"continue ag\"}]}],\"systemInstruction\":{\"parts\":[{\"text\":\"Context summary from previous turns:\\nEarlier: the user asked for a plan \\u0026 got one \\u003cok\\u003e.\"}]},\"sessionId\":\"-6389034145791908010\"},\"model\":\"gemini-3-flash\",\"userAgent\":\"antigravity\",\"requestType\":\"agent\",\"requestId\":\"agent-98958454-c36d-47d4-b73b-060aa09194c1\"}",
-      "output": "{\"id\":\"resp_resp-1\",\"object\":\"response\",\"created_at\":1791068685,\"status\":\"completed\",\"background\":false,\"error\":null,\"incomplete_details\":null,\"model\":\"gemini-3-flash\",\"output\":[{\"id\":\"msg_resp-1_0\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}],\"role\":\"assistant\"}],\"usage\":{\"input_tokens\":11,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":9,\"output_tokens_details\":{\"reasoning_tokens\":2},\"total_tokens\":18}}",
+      "output": "{\"id\":\"resp_resp-1\",\"object\":\"response\",\"created_at\":1791068685,\"status\":\"completed\",\"background\":false,\"error\":null,\"incomplete_details\":null,\"model\":\"gemini-3-flash\",\"output\":[{\"id\":\"msg_resp-1_0\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Hi <there> & bye\"}],\"role\":\"assistant\"}],\"usage\":{\"input_tokens\":11,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":9,\"output_tokens_details\":{\"reasoning_tokens\":2},\"total_tokens\":18}}",
       "usage": {
         "input_tokens": 11,
         "output_tokens": 7,
@@ -4255,7 +4256,7 @@
             "application/json"
           ]
         ],
-        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi \u003cthere\u003e \u0026 bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
+        "body": "{\"response\":{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hi <there> & bye\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":11,\"candidatesTokenCount\":7,\"totalTokenCount\":18,\"thoughtsTokenCount\":2},\"modelVersion\":\"gemini-3-flash\",\"responseId\":\"resp-1\"},\"traceId\":\"trace-ag-1\"}"
       },
       "error": {
         "status": 429,

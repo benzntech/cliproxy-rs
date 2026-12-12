@@ -55,7 +55,7 @@ The updater only sees published releases, not drafts. Until the first release is
 
 SHA-256 of the `dist-panel/management.html` built from this commit:
 
-<!-- sha256 -->`2f4030ba788c72bd9e280c9e4cc988d5a3a179c8474a3626df69c146a59a0344`<!-- /sha256 -->
+<!-- sha256 -->`bc42901b8bf5d1e2fca53da7f8e850a78c636885bd57c8751f1c55f2f3092235`<!-- /sha256 -->
 
 ```sh
 sha256sum static/management.html

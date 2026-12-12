@@ -194,6 +194,41 @@ fn decode_map(data: &[u8]) -> Result<Option<std::collections::BTreeMap<String, G
 
 type GoMap = std::collections::BTreeMap<String, GoValue>;
 
+/// Values the official client sends as a default Cloud Code context. They are
+/// usable request context (the Antigravity client sends exactly this when Google
+/// has not provisioned a project), but they are not provisioned project ids, so
+/// they are never used as quota attribution (`x-goog-user-project`).
+pub(crate) const DEFAULT_PROJECTS: [&str; 3] = ["aicode-consumers", "test-project", "project-id"];
+
+/// The client identity sent to both `loadCodeAssist` and `onboardUser`. Google
+/// validates it on both calls; onboarding used to send the legacy
+/// `ide_type`/`ide_version`/`ide_name` strings and was rejected, which left
+/// accounts without a project forever.
+pub(crate) const LOAD_CODE_ASSIST_IDE_METADATA: &str =
+    r#"{"metadata":{"ideType":9,"platform":2,"pluginType":2}}"#;
+
+/// Whether a project is one of Google's client defaults rather than a project
+/// provisioned for the account.
+pub(crate) fn is_default_project(value: &str) -> bool {
+    let value = value.trim();
+    DEFAULT_PROJECTS.iter().any(|default| value.eq_ignore_ascii_case(default))
+}
+
+/// Any non-empty project Google returns is usable as request context.
+pub(crate) fn valid_project(value: &str) -> Option<&str> {
+    let value = value.trim();
+    if value.is_empty() {
+        None
+    } else {
+        Some(value)
+    }
+}
+
+/// A project that Google provisioned for the account (not a client default).
+pub(crate) fn provisioned_project(value: &str) -> Option<&str> {
+    valid_project(value).filter(|project| !is_default_project(project))
+}
+
 fn go_str<'a>(map: &'a GoMap, key: &str) -> Option<&'a str> {
     match map.get(key) {
         Some(GoValue::String(s)) => Some(s),
@@ -212,7 +247,7 @@ fn extract_project(data: Option<&GoMap>) -> String {
             Some(GoValue::Object(inner)) => go_str(inner, "id").map(str::trim).unwrap_or_default(),
             _ => "",
         };
-        if !found.is_empty() {
+        if let Some(found) = valid_project(found) {
             return found.to_owned();
         }
     }
@@ -379,7 +414,7 @@ impl OAuth {
 
     /// `FetchProjectID`: `loadCodeAssist`'s project, else onboarding to its default tier.
     pub async fn project_id(&self, access_token: &str) -> Result<String, AuthError> {
-        let body = br#"{"metadata":{"ideType":"ANTIGRAVITY"}}"#.to_vec();
+        let body = LOAD_CODE_ASSIST_IDE_METADATA.as_bytes().to_vec();
         let mut headers = GoHeaders::new();
         headers.set("Authorization", format!("Bearer {access_token}"));
         headers.set("Accept", "*/*");
@@ -422,13 +457,12 @@ impl OAuth {
         tracing::info!("Antigravity: onboarding user with tier: {tier}");
         let user_agent = version::onboard_user_user_agent("");
         let s = |v: &str| GoValue::String(v.to_owned());
+        // Same numeric protobuf-JSON enums as `loadCodeAssist`: Google rejects an
+        // onboarding call that presents a different (or legacy string) identity.
         let metadata = GoMap::from([
-            ("ide_type".to_owned(), s("ANTIGRAVITY")),
-            (
-                "ide_version".to_owned(),
-                s(&version::version_from_user_agent(&user_agent)),
-            ),
-            ("ide_name".to_owned(), s("antigravity")),
+            ("ideType".to_owned(), GoValue::Number("9".to_owned())),
+            ("platform".to_owned(), GoValue::Number("2".to_owned())),
+            ("pluginType".to_owned(), GoValue::Number("2".to_owned())),
         ]);
         let body = GoValue::Object(GoMap::from([
             ("tier_id".to_owned(), s(tier)),
@@ -629,7 +663,10 @@ fn nanos(value: i64) -> Duration {
 
 /// `antigravityProjectIDFromAuth`.
 pub(crate) fn project_id(credential: &Credential) -> &str {
-    credential.str("project_id").map(str::trim).unwrap_or_default()
+    credential
+        .str("project_id")
+        .and_then(valid_project)
+        .unwrap_or_default()
 }
 
 /// `metaStringValue(auth.Metadata, key)`.
@@ -681,15 +718,15 @@ fn refresh_patch(tokens: &Tokens, now: DateTime<Utc>) -> MetadataPatch {
     }
 }
 
-/// `missingAntigravityProjectIDError`: 400 unless the cause carried a status.
+/// Missing project errors are action-required and must not trigger a 403 refresh loop.
 fn missing_project(cause: Option<AuthError>) -> ExecError {
     let Some(cause) = cause else {
-        return ExecError::local(400, FailureScope::Credential, "antigravity auth missing project_id");
+        return ExecError::local(422, FailureScope::Credential, "gcp_project_required: Antigravity requires a valid GCP Project ID");
     };
     let mut error = ExecError::local(
-        cause.status.filter(|s| *s > 0).unwrap_or(400),
+        if cause.status == Some(403) { 422 } else { cause.status.filter(|s| *s > 0).unwrap_or(422) },
         FailureScope::Credential,
-        format!("antigravity auth missing project_id: {}", cause.message),
+        format!("gcp_project_required: Antigravity requires a valid GCP Project ID: {}", cause.message),
     );
     error.retry_after = cause.retry_after;
     error
@@ -745,7 +782,7 @@ pub(crate) async fn prepare(
     let mut project = lookup(access.clone()).await;
     if refreshed {
         match &project {
-            Ok(found) if !found.is_empty() => {}
+            Ok(found) if valid_project(found).is_some() => {}
             Ok(_) => project = lookup(access.clone()).await,
             Err(error) => {
                 tracing::warn!("antigravity executor: ensure project id failed: {error}");
@@ -754,11 +791,18 @@ pub(crate) async fn prepare(
         }
     }
     match project {
-        Ok(project) if !project.is_empty() => {
-            patch.set.insert("project_id".into(), Value::String(project));
-            Ok(patch)
-        }
-        Ok(_) => Err(missing_project(None)),
+        Ok(project) => match valid_project(&project) {
+            Some(project) => {
+                if provisioned_project(project).is_none() {
+                    tracing::warn!(
+                        "antigravity: no provisioned Cloud Code project available; using Google default context {project} (never quota attribution)"
+                    );
+                }
+                patch.set.insert("project_id".into(), Value::String(project.to_owned()));
+                Ok(patch)
+            }
+            None => Err(missing_project(None)),
+        },
         Err(cause) => Err(missing_project(Some(cause))),
     }
 }

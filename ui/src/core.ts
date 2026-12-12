@@ -189,46 +189,205 @@ export type Event = {
   id: string;
   input: number;
   output: number;
+  reasoning: number;
+  cacheRead: number;
+  cacheWrite: number;
+  cacheWrite5m: number;
+  cacheWrite1h: number;
+  apiKey: string;
+  responseModel: string;
 };
+/** Display fields only; `raw.tokens` holds every breakdown the server reports. */
 export function cleanEvent(raw: Data): Event {
   const t = Date.parse(String(raw.timestamp));
+  const tokens: Data = raw.tokens || {};
+  const n = (v: unknown) => Number(v) || 0;
   return {
     at: Number.isNaN(t) ? Date.now() : t,
-    latency: Number(raw.latency_ms) || 0,
-    ttft: Number(raw.ttft_ms) || 0,
+    latency: n(raw.latency_ms),
+    ttft: n(raw.ttft_ms),
     failed: raw.failed === true,
     status: Number(raw.fail?.status_code) || (raw.failed === true ? 0 : 200),
     model: String(raw.alias || raw.model || "unknown"),
     provider: String(raw.provider || "unknown"),
     auth: String(raw.auth_index || ""),
     id: String(raw.request_id || ""),
-    input: Number(raw.tokens?.input_tokens) || 0,
-    output: Number(raw.tokens?.output_tokens) || 0,
+    input: n(tokens.input_tokens),
+    output: n(tokens.output_tokens),
+    reasoning: n(tokens.reasoning_tokens),
+    cacheRead: n(tokens.cache_read_tokens) || n(tokens.cached_tokens),
+    cacheWrite: n(tokens.cache_creation_tokens),
+    cacheWrite5m: n(tokens.cache_creation_5m_tokens),
+    cacheWrite1h: n(tokens.cache_creation_1h_tokens) || n(tokens.cache_creation_tokens),
+    apiKey: raw.api_key ? mask(String(raw.api_key)) : "",
+    responseModel: String(raw.response_model || ""),
   };
 }
 const median = (v: number[]) => {
   const s = v.filter((n) => n > 0).sort((a, b) => a - b);
   return s.length ? s[Math.floor((s.length - 1) / 2)] : null;
 };
-export function usageStats(events: Event[]) {
-  const models = new Map<string, { model: string; count: number; failed: number; input: number; output: number }>();
+const percentile = (v: number[], p: number) => {
+  const s = v.filter((n) => n > 0).sort((a, b) => a - b);
+  return s.length ? s[Math.min(s.length - 1, Math.floor((s.length - 1) * p))] : null;
+};
+type Group = { count: number; failed: number; input: number; output: number; reasoning: number; cacheRead: number; cacheWrite: number };
+const emptyGroup = (): Group => ({ count: 0, failed: 0, input: 0, output: 0, reasoning: 0, cacheRead: 0, cacheWrite: 0 });
+function groupBy(events: Event[], key: (e: Event) => string): { name: string; count: number; failed: number; input: number; output: number; reasoning: number; cacheRead: number; cacheWrite: number }[] {
+  const map = new Map<string, Group>();
   for (const e of events) {
-    const m = models.get(e.model) || { model: e.model, count: 0, failed: 0, input: 0, output: 0 };
-    m.count++;
-    m.failed += +e.failed;
-    m.input += e.input;
-    m.output += e.output;
-    models.set(e.model, m);
+    const name = key(e);
+    if (!name) continue;
+    const g = map.get(name) || emptyGroup();
+    g.count++;
+    g.failed += +e.failed;
+    g.input += e.input;
+    g.output += e.output;
+    g.reasoning += e.reasoning;
+    g.cacheRead += e.cacheRead;
+    g.cacheWrite += e.cacheWrite;
+    map.set(name, g);
   }
+  return [...map.entries()].map(([name, g]) => ({ name, ...g })).sort((a, b) => b.count - a.count);
+}
+export function usageStats(events: Event[]) {
   return {
     count: events.length,
     failed: events.filter((e) => e.failed).length,
     latency: median(events.map((e) => e.latency)),
+    p95: percentile(events.map((e) => e.latency), 0.95),
     ttft: median(events.map((e) => e.ttft)),
+    ttft95: percentile(events.map((e) => e.ttft), 0.95),
     input: sum(events.map((e) => e.input)),
     output: sum(events.map((e) => e.output)),
-    models: [...models.values()].sort((a, b) => b.count - a.count),
+    reasoning: sum(events.map((e) => e.reasoning)),
+    cacheRead: sum(events.map((e) => e.cacheRead)),
+    cacheWrite: sum(events.map((e) => e.cacheWrite)),
+    cacheWrite5m: sum(events.map((e) => e.cacheWrite5m)),
+    cacheWrite1h: sum(events.map((e) => e.cacheWrite1h)),
+    // Share of prompt tokens served from cache: reads over reads plus uncached input.
+    cacheHit: (() => {
+      const read = sum(events.map((e) => e.cacheRead));
+      const total = read + sum(events.map((e) => e.input));
+      return total ? Math.round((read / total) * 1000) / 10 : null;
+    })(),
+    models: groupBy(events, (e) => e.model),
+    providers: groupBy(events, (e) => e.provider),
+    auths: groupBy(events, (e) => e.auth),
+    apiKeys: groupBy(events, (e) => e.apiKey),
   };
+}
+
+/**
+ * Per-1M-token USD prices for the model families this dashboard sees most. `[pattern,
+ * input, cachedRead, cacheWrite, output]`; a prefix or substring match, first wins.
+ * Users can override rates in the Usage page's pricing drawer.
+ */
+const PRICE_TABLE: [string, number, number, number, number][] = [
+  ["claude-opus-4", 15, 1.5, 18.75, 75],
+  ["claude-opus", 15, 1.5, 18.75, 75],
+  ["claude-sonnet", 3, 0.3, 3.75, 15],
+  ["claude-haiku", 0.8, 0.08, 1, 4],
+  ["gpt-6", 5, 0.5, 6.25, 20],
+  ["gpt-5", 5, 0.5, 6.25, 20],
+  ["gpt-4o", 2.5, 1.25, 2.5, 10],
+  ["gpt-4.1", 2, 0.5, 2, 8],
+  ["o1", 15, 7.5, 15, 60],
+  ["o3", 2, 0.5, 2, 8],
+  ["gemini-4", 3.5, 0.875, 3.5, 14],
+  ["gemini-3", 1.25, 0.3125, 1.25, 5],
+  ["gemini-2", 1.25, 0.3125, 1.25, 5],
+  ["deepseek", 0.27, 0.07, 0.27, 1.1],
+  ["glm", 0.6, 0.11, 0.6, 2.2],
+  ["kimi", 0.6, 0.15, 0.6, 2.5],
+  ["qwen", 0.4, 0.1, 0.4, 1.2],
+  ["llama", 0.2, 0.05, 0.2, 0.6],
+];
+export type Rate = [number, number, number, number];
+/** The price tuple for one model name, or null when unpriced. */
+export const priceFor = (model: string, custom: Record<string, Rate> = {}): Rate | null => {
+  const m = model.toLowerCase();
+  for (const [pattern, rate] of Object.entries(custom)) if (m.includes(pattern.toLowerCase())) return rate;
+  const hit = PRICE_TABLE.find(([p]) => m.includes(p));
+  return hit ? [hit[1], hit[2], hit[3], hit[4]] : null;
+};
+/** Estimated USD cost per token fields; unpriced models cost 0 and are counted as unpriced. */
+export function estimateCost(events: Event[], custom: Record<string, Rate> = {}) {
+  let usd = 0;
+  let unpriced = 0;
+  const byModel = new Map<string, number>();
+  for (const e of events) {
+    const rate = priceFor(e.model, custom);
+    if (!rate) {
+      unpriced++;
+      continue;
+    }
+    const cost = ((e.input - e.cacheRead) * rate[0] + e.cacheRead * rate[1] + e.cacheWrite * rate[2] + (e.output + e.reasoning) * rate[3]) / 1e6;
+    usd += cost;
+    byModel.set(e.model, (byModel.get(e.model) || 0) + cost);
+  }
+  return { usd, unpriced, byModel: [...byModel.entries()].map(([model, usd]) => ({ model, usd })).sort((a, b) => b.usd - a.usd) };
+}
+
+/** CSV text for a header row and body rows; cells are quoted when they hold separators. */
+export function toCsv(header: string[], rows: (string | number | boolean | null | undefined)[][]): string {
+  const cell = (v: string | number | boolean | null | undefined) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+  };
+  return [header, ...rows].map((r) => r.map(cell).join(",")).join("\n");
+}
+
+/** One payload rule's conditions: the pricey-to-hand-write matcher fields the schema allows. */
+export type PayloadConditions = { fromProtocol: string; match: string; notMatch: string; exist: string; notExist: string; headers: string };
+export const blankConditions = (): PayloadConditions => ({ fromProtocol: "", match: "{}", notMatch: "{}", exist: "", notExist: "", headers: "" });
+/**
+ * What one payload rule's model matcher holds, or null when the rule has no matchers. Reads
+ * the first model entry; the editor edits one matcher per rule, as the design shows one.
+ */
+export function readConditions(rule: Data): PayloadConditions | null {
+  const m: Data | undefined = Array.isArray(rule?.models) ? rule.models[0] : undefined;
+  if (!m) return null;
+  const list = (v: unknown) => (Array.isArray(v) ? v.map(String).join(", ") : "");
+  const json = (v: unknown) => (v && typeof v === "object" ? JSON.stringify(v, null, 2) : "{}");
+  return {
+    fromProtocol: String(m["from-protocol"] || ""),
+    match: json(m.match),
+    notMatch: json(m["not-match"]),
+    exist: list(m.exist),
+    notExist: list(m["not-exist"]),
+    headers: Object.entries<unknown>(m.headers || {}).map(([k, v]) => `${k}: ${v}`).join("\n"),
+  };
+}
+/** Parses the conditions editor back into a model matcher (empty fields omitted). */
+export function writeConditions(base: Data, c: PayloadConditions): Data {
+  const m: Data = { ...base };
+  for (const k of ["from-protocol", "match", "not-match", "exist", "not-exist"] as const) delete m[k];
+  const json = (v: string) => {
+    const t = v.trim();
+    if (!t || t === "{}") return undefined;
+    try {
+      const parsed = JSON.parse(t);
+      return parsed && typeof parsed === "object" ? parsed : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
+  const match = json(c.match);
+  const notMatch = json(c.notMatch);
+  const exist = list(c.exist);
+  const notExist = list(c.notExist);
+  const headers = Object.fromEntries(
+    c.headers.split("\n").map((line) => line.split(":")).filter(([k, ...rest]) => k?.trim() && rest.length).map(([k, ...rest]) => [k.trim(), rest.join(":").trim()]),
+  );
+  if (c.fromProtocol.trim()) m["from-protocol"] = c.fromProtocol.trim();
+  if (match) m.match = match;
+  if (notMatch) m["not-match"] = notMatch;
+  if (exist.length) m.exist = exist;
+  if (notExist.length) m["not-exist"] = notExist;
+  if (Object.keys(headers).length) m.headers = headers;
+  return m;
 }
 
 /**
@@ -557,4 +716,551 @@ export function accountRow(a: Data, q: Limits, live: boolean, source: boolean, n
     low,
     attention: s.lamp === "bad",
   };
+}
+
+export type ProviderPreset = { id: string; label: string; name: string; url: string; model: string; alias: string; category: string };
+/**
+ * `[id, category, name, base URL, sample model, alias]`. Positional tuples gzip far smaller
+ * than objects, and the dashboard ships every byte to both builds. Curated from OmniRoute's
+ * provider catalog: the endpoints people actually start with, not the full 400-entry list.
+ */
+const PRESET_TABLE: [string, string, string, string, string, string][] = [
+  // Frontier labs
+  ["openai", "Frontier", "OpenAI", "https://api.openai.com/v1", "gpt-5", "gpt-5"],
+  ["anthropic", "Frontier", "Anthropic", "https://api.anthropic.com/v1", "claude-sonnet-4-6", "claude-sonnet-4-6"],
+  ["gemini", "Frontier", "Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3-flash", "gemini-3-flash"],
+  ["xai", "Frontier", "xAI", "https://api.x.ai/v1", "grok-4", "grok-4"],
+  ["deepseek", "Frontier", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat", "deepseek-chat"],
+  ["mistral", "Frontier", "Mistral", "https://api.mistral.ai/v1", "mistral-large-latest", "mistral-large"],
+  ["cohere", "Frontier", "Cohere", "https://api.cohere.ai/compatibility/v1", "command-r-plus", "command-r-plus"],
+  ["perplexity", "Frontier", "Perplexity", "https://api.perplexity.ai", "sonar-pro", "sonar-pro"],
+  // Inference hosts
+  ["groq", "Inference", "Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", "llama-3.3-70b"],
+  ["cerebras", "Inference", "Cerebras", "https://api.cerebras.ai/v1", "llama-3.3-70b", "cerebras-llama"],
+  ["together", "Inference", "Together", "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo", "llama-3.3-70b"],
+  ["fireworks", "Inference", "Fireworks", "https://api.fireworks.ai/inference/v1", "accounts/fireworks/models/llama-v3p3-70b-instruct", "fireworks-llama"],
+  ["sambanova", "Inference", "SambaNova", "https://api.sambanova.ai/v1", "Meta-Llama-3.3-70B-Instruct", "sambanova-llama"],
+  ["siliconflow", "Inference", "SiliconFlow", "https://api.siliconflow.cn/v1", "deepseek-ai/DeepSeek-V3", "siliconflow-deepseek"],
+  ["nvidia", "Inference", "Nvidia NIM", "https://integrate.api.nvidia.com/v1", "meta/llama-3.1-405b-instruct", "llama-405b"],
+  ["nebius", "Inference", "Nebius", "https://api.studio.nebius.ai/v1", "meta-llama/Llama-3.3-70B-Instruct", "nebius-llama"],
+  ["deepinfra", "Inference", "DeepInfra", "https://api.deepinfra.com/v1/openai", "meta-llama/Llama-3.3-70B-Instruct", "deepinfra-llama"],
+  ["hyperbolic", "Inference", "Hyperbolic", "https://api.hyperbolic.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct", "hyperbolic-llama"],
+  ["novita", "Inference", "Novita", "https://api.novita.ai/v3/openai", "meta-llama/llama-3.3-70b-instruct", "novita-llama"],
+  // Gateways and regional
+  ["openrouter", "Gateways", "OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o", "gpt-4o"],
+  ["anymodel", "Gateways", "AnyModel", "https://anymodel.org/v1", "am/free", "am/free"],
+  ["goedelmachines", "Gateways", "GoedelMachines", "https://api.goedelmachines.com/v1", "gpt-5", "gpt-5"],
+  ["vercel", "Gateways", "Vercel AI Gateway", "https://ai-gateway.vercel.sh/v1", "openai/gpt-4o", "vercel-gpt-4o"],
+  ["moonshot", "Gateways", "Moonshot / Kimi", "https://api.moonshot.ai/v1", "kimi-k2", "kimi-k2"],
+  ["zhipu", "Gateways", "Zhipu / GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-5", "glm-5"],
+  ["minimax", "Gateways", "MiniMax", "https://api.minimax.chat/v1", "MiniMax-M2", "minimax-m2"],
+  ["alibaba", "Gateways", "Alibaba Qwen", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-max", "qwen-max"],
+  ["stepfun", "Gateways", "StepFun", "https://api.stepfun.com/v1", "step-2-16k", "step-2"],
+  ["yi", "Gateways", "01.AI Yi", "https://api.lingyiwanwu.com/v1", "yi-lightning", "yi-lightning"],
+  // Local
+  ["ollama", "Local", "Ollama", "http://127.0.0.1:11434/v1", "llama3.2", "llama3.2"],
+  ["lmstudio", "Local", "LM Studio", "http://127.0.0.1:1234/v1", "local-model", "local-model"],
+  ["vllm", "Local", "vLLM", "http://127.0.0.1:8000/v1", "local-model", "local-model"],
+  ["llamacpp", "Local", "llama.cpp", "http://127.0.0.1:8080/v1", "local-model", "local-model"],
+  ["mlx", "Local", "MLX", "http://127.0.0.1:11435/v1", "local-model", "local-model"],
+];
+export const PROVIDER_PRESETS: ProviderPreset[] = PRESET_TABLE.map(([id, category, name, url, model, alias]) => ({
+  id,
+  category,
+  label: name,
+  name,
+  url,
+  model,
+  alias,
+}));
+export const PRESET_CATEGORIES = [...new Set(PRESET_TABLE.map((p) => p[1]))];
+
+export function moveItem<T>(arr: T[], from: number, delta: number): T[] {
+  const to = from + delta;
+  if (from < 0 || to < 0 || from >= arr.length || to >= arr.length) return arr;
+  const copy = [...arr];
+  [copy[from], copy[to]] = [copy[to], copy[from]];
+  return copy;
+}
+
+const stripTags = (s: string) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&rarr;/g, "→").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+export type OmniRouteSnapshot = {
+  cards: { label: string; value: string }[];
+  models: { model: string; requests: string; failures: string; mismatches: string; tokens: string; status: string }[];
+  credentials: { authId: string; requests: string; failures: string; tokens: string; status: string }[];
+};
+export function parseOmniRouteHTML(raw: string): OmniRouteSnapshot {
+  const cards = [...raw.matchAll(/<div class="card"><div class="label">([\s\S]*?)<\/div><div class="value">([\s\S]*?)<\/div><\/div>/g)].map((m) => ({
+    label: stripTags(m[1]),
+    value: stripTags(m[2]),
+  }));
+  const tables = [...raw.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].map((m) =>
+    [...m[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => stripTags(c[1]))),
+  );
+  const models = (tables[1] || []).filter((r) => r.length >= 6).map((r) => ({ model: r[0], requests: r[1], failures: r[2], mismatches: r[3], tokens: r[4], status: r[5] }));
+  const credentials = (tables[2] || []).filter((r) => r.length >= 5).map((r) => ({ authId: r[0], requests: r[1], failures: r[2], tokens: r[3], status: r[4] }));
+  return { cards, models, credentials };
+}
+
+export type PrincipalRow = { principal: string; key: string };
+export const parsePrincipalMap = (m: unknown): PrincipalRow[] =>
+  m && typeof m === "object" && !Array.isArray(m)
+    ? Object.entries(m as Record<string, unknown>).map(([principal, key]) => ({ principal, key: String(key ?? "") }))
+    : [];
+export const serializePrincipalMap = (rows: PrincipalRow[]): Record<string, string> =>
+  Object.fromEntries(rows.filter((r) => r.principal.trim()).map((r) => [r.principal.trim(), r.key.trim()]));
+
+export const OMNIROUTE_STRATEGIES = ["health-first", "priority", "round-robin", "weighted"] as const;
+export type ComboTarget = { provider: string; model: string; weight?: number };
+export type ComboEntry = { name: string; aliases: string; strategy: string; targets: ComboTarget[] };
+export function parseCombos(raw: unknown): ComboEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((c: Data) => ({
+    name: String(c?.name ?? ""),
+    aliases: Array.isArray(c?.aliases) ? c.aliases.map(String).join(", ") : String(c?.aliases ?? ""),
+    strategy: String(c?.strategy ?? "priority"),
+    targets: Array.isArray(c?.targets)
+      ? c.targets.map((t: Data) => ({
+          provider: String(t?.provider ?? ""),
+          model: String(t?.model ?? ""),
+          ...(Number(t?.weight) > 0 ? { weight: Number(t.weight) } : {}),
+        }))
+      : [],
+  }));
+}
+export function serializeCombos(rows: ComboEntry[]): Data[] {
+  return rows
+    .filter((c) => c.name.trim())
+    .map((c) => ({
+      name: c.name.trim(),
+      ...(c.aliases.trim() ? { aliases: c.aliases.split(",").map((s) => s.trim()).filter(Boolean) } : {}),
+      strategy: c.strategy.trim() || "priority",
+      targets: c.targets
+        .filter((t) => t.provider.trim() && t.model.trim())
+        .map((t) => ({
+          provider: t.provider.trim(),
+          model: t.model.trim(),
+          ...(Number(t.weight) > 0 ? { weight: Number(t.weight) } : {}),
+        })),
+    }));
+}
+
+export type OmniRouteSettings = {
+  strategy: string;
+  cooldown_seconds: number;
+  max_failures: number;
+  stats_path: string;
+  anti_model_fallback: boolean;
+  opencode_cloak: boolean;
+  rephrase_coding_keywords: boolean;
+  prompt_injection_guard: boolean;
+  block_prompt_injection: boolean;
+  strict_antigravity_project: boolean;
+  strip_antigravity_headers: boolean;
+  laya_url: string;
+  laya_timeout_ms: number;
+};
+export const parseOmniRouteSettings = (raw: Data = {}): OmniRouteSettings => ({
+  strategy: String(raw.strategy || "health-first"),
+  cooldown_seconds: Number(raw.cooldown_seconds ?? 60),
+  max_failures: Number(raw.max_failures ?? 3),
+  stats_path: String(raw.stats_path ?? ""),
+  anti_model_fallback: raw.anti_model_fallback !== false,
+  opencode_cloak: raw.opencode_cloak !== false,
+  rephrase_coding_keywords: raw.rephrase_coding_keywords !== false,
+  prompt_injection_guard: raw.prompt_injection_guard !== false,
+  block_prompt_injection: raw.block_prompt_injection === true,
+  strict_antigravity_project: raw.strict_antigravity_project !== false,
+  strip_antigravity_headers: raw.strip_antigravity_headers !== false,
+  laya_url: String(raw.laya_url ?? "http://127.0.0.1:8787/ask"),
+  laya_timeout_ms: Number(raw.laya_timeout_ms ?? 1500),
+});
+export const serializeOmniRouteSettings = (raw: Data, s: OmniRouteSettings): Data => ({
+  ...raw,
+  strategy: s.strategy || "health-first",
+  cooldown_seconds: Number(s.cooldown_seconds) || 60,
+  max_failures: Number(s.max_failures) || 3,
+  ...(s.stats_path.trim() ? { stats_path: s.stats_path.trim() } : {}),
+  anti_model_fallback: s.anti_model_fallback,
+  opencode_cloak: s.opencode_cloak,
+  rephrase_coding_keywords: s.rephrase_coding_keywords,
+  prompt_injection_guard: s.prompt_injection_guard,
+  block_prompt_injection: s.block_prompt_injection,
+  strict_antigravity_project: s.strict_antigravity_project,
+  strip_antigravity_headers: s.strip_antigravity_headers,
+  laya_url: s.laya_url.trim(),
+  laya_timeout_ms: Number(s.laya_timeout_ms) || 1500,
+});
+
+export const ROUTER_PLUGIN_IDS = ["cpa-smart-router", "omniroute-router"] as const;
+export const isRouterPlugin = (id: string) => (ROUTER_PLUGIN_IDS as readonly string[]).includes(id);
+
+export function findRouterPlugin(plugins: Data[] = [], cfg: Data = {}) {
+  const match =
+    plugins.find((p) => isRouterPlugin(p.id) && p.effective_enabled) ||
+    plugins.find((p) => isRouterPlugin(p.id) && p.registered) ||
+    plugins.find((p) => isRouterPlugin(p.id)) ||
+    plugins.find((p) => p.menus?.length && Array.isArray(readPath(cfg, `plugins/configs/${p.id}/combos`)));
+  const configs = readPath(cfg, "plugins/configs", {}) as Data;
+  const cfgId = ROUTER_PLUGIN_IDS.find((k) => configs && Object.hasOwn(configs, k));
+  const id = String(match?.id || cfgId || ROUTER_PLUGIN_IDS[0]);
+  return {
+    id,
+    plugin: match || null,
+    installed: !!match,
+    active: !!match?.effective_enabled,
+    menuPath: String(match?.menus?.[0]?.path || `/plugins/${id}`),
+    cfgPath: fieldPath(`plugins/configs/${id}`),
+    rawPath: `plugins/configs/${id}`,
+  };
+}
+
+export type ApiKeyProviderRow = { provider: string; keys: number; success: number; failed: number; buckets: Buckets | null };
+export function apiKeySummary(usageData: Data = {}, cfg: Data = {}) {
+  const map = new Map<string, ApiKeyProviderRow>();
+  const apiKeys = readPath(cfg, "api-keys", {}) as Data;
+  for (const [family, list] of Object.entries(apiKeys)) {
+    if (!Array.isArray(list)) continue;
+    for (const g of list) {
+      const p = family === "openai-compatibility" ? String(g?.name || family).trim().toLowerCase() : family;
+      if (!p) continue;
+      const cur = map.get(p) || { provider: p, keys: 0, success: 0, failed: 0, buckets: null };
+      cur.keys += Array.isArray(g?.keys) ? g.keys.length : 0;
+      map.set(p, cur);
+    }
+  }
+  for (const [p, entries] of Object.entries<Data>(usageData || {})) {
+    if (!entries || typeof entries !== "object") continue;
+    const rows = Object.values<Data>(entries);
+    const listBuckets = rows.map((e) =>
+      Array.isArray(e?.recent_requests)
+        ? {
+            total: e.recent_requests.map((b: Data) => (Number(b.success) || 0) + (Number(b.failed) || 0)),
+            failed: e.recent_requests.map((b: Data) => Number(b.failed) || 0),
+          }
+        : null,
+    );
+    const cur = map.get(p) || { provider: p, keys: rows.length, success: 0, failed: 0, buckets: null };
+    if (!cur.keys) cur.keys = rows.length;
+    cur.success += rows.reduce((n, e) => n + (Number(e?.success) || 0), 0);
+    cur.failed += rows.reduce((n, e) => n + (Number(e?.failed) || 0), 0);
+    cur.buckets = sumBuckets([cur.buckets, ...listBuckets]);
+    map.set(p, cur);
+  }
+  const rows = [...map.values()].sort(
+    (a, b) => sum(b.buckets?.total || []) - sum(a.buckets?.total || []) || b.success + b.failed - (a.success + a.failed) || a.provider.localeCompare(b.provider),
+  );
+  const bucketsAll = sumBuckets(rows.map((r) => r.buckets));
+  return { rows, buckets: bucketsAll, total: bucketsAll ? sum(bucketsAll.total) : 0, failed: bucketsAll ? sum(bucketsAll.failed) : 0 };
+}
+
+export type ModelStatRow = { model: string; requests: number; failures: number; mismatches: number; tokens: number; status: string };
+const num = (v: string) => Number(String(v || "0").replaceAll(",", "")) || 0;
+export function mergeModelStats(snap: OmniRouteSnapshot | null, creds: Data[] = [], now = Date.now()): ModelStatRow[] {
+  const byModel = new Map<string, ModelStatRow>();
+  for (const m of snap?.models || []) {
+    byModel.set(m.model, {
+      model: m.model,
+      requests: num(m.requests),
+      failures: num(m.failures),
+      mismatches: num(m.mismatches),
+      tokens: num(m.tokens),
+      status: m.status || "ready",
+    });
+  }
+  for (const a of creds) {
+    for (const model of Object.keys(a.model_quotas || {})) {
+      if (!byModel.has(model)) byModel.set(model, { model, requests: 0, failures: 0, mismatches: 0, tokens: 0, status: "ready" });
+    }
+    for (const c of Array.isArray(a.cooldowns) ? a.cooldowns : []) {
+      if (c?.scope !== "model" || !c.model_key || !(Date.parse(c.retry_at) > now)) continue;
+      const cur = byModel.get(c.model_key) || { model: c.model_key, requests: 0, failures: 0, mismatches: 0, tokens: 0, status: "ready" };
+      if (cur.status.toLowerCase() === "ready") cur.status = `cooling ${span(Date.parse(c.retry_at) - now)}`;
+      byModel.set(c.model_key, cur);
+    }
+  }
+  return [...byModel.values()].sort((a, b) => b.requests - a.requests || b.failures - a.failures || a.model.localeCompare(b.model));
+}
+
+export function targetSuggestions(cfg: Data = {}): { providers: string[]; models: string[] } {
+  const providers = new Set(["antigravity", "claude", "codex", "gemini", "vertex"]);
+  const models = new Set<string>();
+  const apiKeys = readPath(cfg, "api-keys", {}) as Data;
+  for (const [family, list] of Object.entries(apiKeys)) {
+    if (!Array.isArray(list)) continue;
+    if (family !== "openai-compatibility" && list.length) providers.add(family);
+    for (const g of list) {
+      const p = String(g?.name || "").trim().toLowerCase();
+      if (family === "openai-compatibility" && p) providers.add(p);
+      for (const m of Array.isArray(g?.models) ? g.models : []) {
+        const name = String(m?.alias || m?.name || "").trim();
+        if (name) models.add(family === "openai-compatibility" && p ? `${p}/${name}` : name);
+      }
+    }
+  }
+  const legacyCompat = readPath(cfg, "providers/openai-compatibility", []) as Data[];
+  for (const g of Array.isArray(legacyCompat) ? legacyCompat : []) {
+    const p = String(g?.name || "").trim().toLowerCase();
+    if (p) providers.add(p);
+    for (const m of Array.isArray(g?.models) ? g.models : []) {
+      const name = String(m?.alias || m?.name || "").trim();
+      if (name) models.add(p ? `${p}/${name}` : name);
+    }
+  }
+  for (const list of Object.values(readPath(cfg, "oauth/model-alias", {}) as Data)) {
+    for (const m of Array.isArray(list) ? list : []) {
+      const name = String(m?.alias || m?.name || "").trim();
+      if (name) models.add(name);
+    }
+  }
+  return { providers: [...providers], models: [...models] };
+}
+
+export function filterHealth<T extends { status: string }>(rows: T[], query: string, status: string, name: (r: T) => string): T[] {
+  const q = query.trim().toLowerCase();
+  return rows.filter((r) => {
+    const ready = r.status.toLowerCase() === "ready";
+    if (status === "ready" && !ready) return false;
+    if (status === "cooling" && ready) return false;
+    return !q || name(r).toLowerCase().includes(q);
+  });
+}
+
+export type SimulatedTarget = {
+  provider: string;
+  model: string;
+  weight?: number;
+  status: "selected" | "ready" | "cooling" | "disabled" | "unknown";
+  detail: string;
+};
+export type RouteSimulation = {
+  resolved: string;
+  via: string;
+  strategy: string;
+  targets: SimulatedTarget[];
+};
+/**
+ * Dry-run a model or combo name against the live credential list: which targets exist, which
+ * are cooling, disabled or excluded, and which one the strategy would try first. Client-side
+ * only; it reads the same fields the scheduler does (`cooldowns`, `disabled`,
+ * `excluded_models`) but never promises the exact pick of a live request.
+ */
+export function simulateRoute(
+  name: string,
+  combos: ComboEntry[],
+  creds: Data[] = [],
+  now = Date.now(),
+): RouteSimulation {
+  const query = name.trim();
+  if (!query) return { resolved: "", via: "", strategy: "", targets: [] };
+  const combo = combos.find((c) => c.name === query || c.aliases.split(",").map((a) => a.trim()).includes(query));
+  const targets = combo
+    ? combo.targets.map((t) => ({ provider: t.provider, model: t.model, weight: t.weight }))
+    : [{ provider: "", model: query }];
+  const state = (prov: string, model: string) => {
+    // A compat group's credentials report its group name (compat_name), not `openai-compatibility`.
+    const matches = (a: Data) => !prov || provider(a) === prov || (provider(a) === "openai-compatibility" && String(a.compat_name || "").toLowerCase() === prov.toLowerCase());
+    const active = creds.filter(matches);
+    if (!active.length) return { status: "unknown" as const, detail: prov ? `no ${prov} account` : "no matching account" };
+    const usable = active.filter((a) => {
+      if (a.disabled) return false;
+      const excluded: string[] = Array.isArray(a.excluded_models) ? a.excluded_models : [];
+      if (excluded.some((p) => p === model || (p.endsWith("*") && model.startsWith(p.slice(0, -1))))) return false;
+      return true;
+    });
+    if (!usable.length) return { status: "disabled" as const, detail: "account disabled or model excluded" };
+    const cooling = usable.find((a) => (Array.isArray(a.cooldowns) ? a.cooldowns : []).some((c: Data) => (c.scope !== "model" || c.model_key === model) && Date.parse(c.retry_at) > now));
+    if (cooling) {
+      const cd = (cooling.cooldowns as Data[]).find((c) => (c.scope !== "model" || c.model_key === model) && Date.parse(c.retry_at) > now);
+      return { status: "cooling" as const, detail: `cooling ${span(Date.parse(cd!.retry_at) - now)}` };
+    }
+    return { status: "ready" as const, detail: `${usable.length} account${usable.length > 1 ? "s" : ""} ready` };
+  };
+  const out: SimulatedTarget[] = [];
+  let picked = -1;
+  for (const t of targets) {
+    const s = state(t.provider, t.model);
+    if (picked < 0 && s.status === "ready") picked = out.length;
+    out.push({ ...t, ...s });
+  }
+  if (picked >= 0) out[picked].status = "selected";
+  return {
+    resolved: combo ? combo.name : query,
+    via: combo ? `combo · ${combo.strategy}` : "model",
+    strategy: combo?.strategy || "",
+    targets: out,
+  };
+}
+
+export type FieldKind = "bool" | "int" | "str" | "list";
+/** One structured settings group: `[tab, path, label, kind, hint]`, path relative to the config root. */
+export type Field = [string, string, string, FieldKind, string?];
+export const SETTINGS_TABS = ["Routing", "Requests", "Observability", "Server", "OAuth", "Plugins", "Media"] as const;
+/**
+ * The config sections that only had a raw JSON editor, as compact descriptors for one shared
+ * form. Paths are v8 (`crates/cpa-core/src/config/schema.json`); a field missing from the file
+ * reads as its default here and is written the first time it is changed.
+ */
+export const SETTINGS_FIELDS: Field[] = [
+  ["Routing", "routing/session-affinity", "Session affinity", "bool"],
+  ["Routing", "routing/session-affinity-ttl", "Session affinity TTL", "str", "e.g. 24h"],
+  ["Routing", "routing/session-affinity-subagents", "Affinity for subagents", "bool"],
+  ["Routing", "routing/force-model-prefix", "Force model prefix", "str", "none"],
+  ["Routing", "routing/retry/request-retry", "Retry attempts", "int"],
+  ["Routing", "routing/retry/max-retry-credentials", "Max retry credentials", "int"],
+  ["Routing", "routing/retry/max-retry-interval", "Max retry interval (s)", "int"],
+  ["Routing", "routing/cooldown/disable-cooling", "Disable cooling", "bool"],
+  ["Routing", "routing/cooldown/save-cooldown-status", "Save cooldown status", "bool"],
+  ["Routing", "routing/cooldown/transient-error-cooldown-seconds", "Transient error cooldown (s)", "int"],
+  ["Routing", "routing/cooldown/max-trusted-cooldown", "Max trusted cooldown", "str", "e.g. 1h"],
+  ["Routing", "quota-exceeded/switch-project", "Switch project on quota", "bool"],
+  ["Routing", "quota-exceeded/switch-preview-model", "Switch preview model on quota", "bool"],
+  ["Routing", "credentials/concurrency/max-limit", "Max concurrent requests", "int"],
+  ["Routing", "credentials/concurrency/busy-retry-min", "Busy retry min", "str"],
+  ["Routing", "credentials/concurrency/busy-retry-max", "Busy retry max", "str"],
+  ["Requests", "requests/proxy-url", "Outbound proxy URL", "str", "http://proxy:8080"],
+  ["Requests", "requests/tls-handshake-timeout-seconds", "TLS handshake timeout (s)", "int"],
+  ["Requests", "requests/passthrough-headers", "Passthrough headers", "list"],
+  ["Requests", "requests/nonstream-keepalive-interval", "Nonstream keepalive (s)", "str"],
+  ["Requests", "requests/streaming/keepalive-seconds", "Stream keepalive (s)", "int"],
+  ["Requests", "requests/streaming/bootstrap-retries", "Stream bootstrap retries", "int"],
+  ["Requests", "requests/streaming/send-keepalive-before-ft", "Keepalive before first token", "bool"],
+  ["Observability", "observability/logs/debug", "Debug logging", "bool"],
+  ["Observability", "observability/logs/logging-to-file", "Log to file", "bool"],
+  ["Observability", "observability/logs/logs-max-total-size-mb", "Max log size (MB)", "int"],
+  ["Observability", "observability/logs/request-log", "Request logs", "bool"],
+  ["Observability", "observability/logs/error-logs-max-files", "Max error logs", "int"],
+  ["Observability", "observability/usage/usage-statistics-enabled", "Usage statistics", "bool"],
+  ["Observability", "observability/usage/redis-usage-queue-retention-seconds", "Usage queue retention (s)", "int"],
+  ["Observability", "observability/usage/claude-cache-telemetry", "Claude cache telemetry", "bool"],
+  ["Observability", "observability/pprof/enable", "pprof", "bool"],
+  ["Observability", "observability/pprof/addr", "pprof address", "str", "127.0.0.1:8316"],
+  ["Server", "server/host", "Listen host", "str", "0.0.0.0"],
+  ["Server", "server/port", "Listen port", "int"],
+  ["Server", "server/max-request-body-bytes", "Max request body (bytes)", "int"],
+  ["Server", "server/trusted-proxies", "Trusted proxies", "list"],
+  ["Server", "server/commercial-mode", "Commercial mode", "bool"],
+  ["Server", "server/tls/enable", "TLS", "bool"],
+  ["Server", "server/tls/cert", "TLS cert path", "str"],
+  ["Server", "server/tls/key", "TLS key path", "str"],
+  ["Server", "server/discovery/enabled", "Discovery", "bool"],
+  ["Server", "server/discovery/service-name", "Discovery name", "str"],
+  ["Server", "server/discovery/advertise-management", "Advertise management", "bool"],
+  ["Server", "management/allow-remote", "Allow remote management", "bool"],
+  ["Server", "management/disable-control-panel", "Disable control panel", "bool"],
+  ["Server", "management/disable-auto-update-panel", "Disable panel auto-update", "bool"],
+  ["Server", "management/base-url", "Management base URL", "str"],
+  ["Server", "access/allow-open-access", "Allow open access", "bool"],
+  ["OAuth", "oauth/auth-dir", "Auth directory", "str"],
+  ["OAuth", "oauth/auth-auto-refresh-workers", "Auto-refresh workers", "int"],
+  ["OAuth", "oauth/settings/max-context-length", "Max context length", "int"],
+  ["OAuth", "oauth/providers/aistudio/ws-auth", "AI Studio WS auth", "bool"],
+  ["Plugins", "plugins/enabled", "Plugins enabled", "bool"],
+  ["Plugins", "plugins/dir", "Plugins directory", "str"],
+  ["Media", "multimedia/disable-image-generation", "Disable image generation", "bool"],
+  ["Media", "multimedia/gpt-image-2-base-model", "Image base model", "str"],
+  ["Media", "multimedia/video-result-auth-cache-ttl", "Video auth cache TTL", "str"],
+  ["Media", "compaction/summary-max-tokens", "Compaction summary tokens", "int"],
+  ["Media", "compaction/summary-reasoning-effort", "Compaction reasoning effort", "str"],
+];
+
+export const BUILT_IN_OAUTH_PROVIDERS = ["claude", "codex", "antigravity", "kimi", "kimi-ai", "xai", "devin", "meta"] as const;
+
+/** All OAuth-capable provider keys, combining built-ins and OAuth-enabled plugins. */
+export function oauthProviders(plugins?: Data[] | null): string[] {
+  const extra = (plugins || []).filter((p) => p.supports_oauth).map((p) => String(p.oauth_provider || p.id));
+  return [...new Set([...BUILT_IN_OAUTH_PROVIDERS, ...extra])];
+}
+
+// --- Jailbreaks plugin form -------------------------------------------------
+
+export type JailbreakRow = { match: string; prompt: string; enabled: boolean };
+export type JailbreakPrompt = { slug: string; folder: string; blocked: boolean };
+export type JailbreakDefault = { family: string; match: string; prompt: string };
+export type JailbreakDefaultState = JailbreakDefault & { overridden: boolean; disabled: boolean };
+export type JailbreakData = {
+  pinned_commit: string;
+  prompts: JailbreakPrompt[];
+  defaults: JailbreakDefault[];
+  counts: { files: number; unique: number; blocked: number; injectable: number; defaults: number };
+};
+
+/** Parses `plugins/configs/jailbreaks/mappings`, keeping invalid text for editing. */
+export function parseJailbreakRows(raw: unknown): JailbreakRow[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((r) => r && typeof r === "object" && !Array.isArray(r))
+    .map((r: Data) => ({
+      match: String(r.match ?? ""),
+      prompt: String(r.prompt ?? ""),
+      enabled: r.enabled !== false,
+    }));
+}
+
+/** Writes explicit rows only; built-in defaults are never materialized. */
+export function serializeJailbreakRows(rows: JailbreakRow[]): Data[] {
+  return rows
+    .filter((r) => r.match.trim() || r.prompt.trim())
+    .map((r) => ({ match: r.match.trim(), prompt: r.prompt.trim(), enabled: r.enabled }));
+}
+
+/** `model:<name>`, `provider:<name>` or `prefix:<text>` with a non-empty name. */
+export function validJailbreakMatch(match: string): boolean {
+  const m = match.trim().match(/^(model|provider|prefix):(.*)$/i);
+  return !!m && m[2].trim().length > 0;
+}
+
+/** Case-insensitive, trimmed match key used for duplicate/shadow detection. */
+export const jailbreakMatchKey = (match: string): string => match.trim().toLowerCase();
+
+/** Parses the plugin's `/jailbreaks/data` resource; null when it is not usable. */
+export function parseJailbreakData(raw: string): JailbreakData | null {
+  let value: Data;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const prompts = (Array.isArray(value.prompts) ? value.prompts : [])
+    .filter((p: Data) => p && typeof p.slug === "string" && p.slug)
+    .map((p: Data) => ({ slug: String(p.slug), folder: String(p.folder ?? ""), blocked: p.blocked === true }));
+  const defaults = (Array.isArray(value.defaults) ? value.defaults : [])
+    .filter((d: Data) => d && typeof d.match === "string" && d.match)
+    .map((d: Data) => ({ family: String(d.family ?? ""), match: String(d.match), prompt: String(d.prompt ?? "") }));
+  const c = value.counts && typeof value.counts === "object" ? value.counts : {};
+  return {
+    pinned_commit: String(value.pinned_commit ?? ""),
+    prompts,
+    defaults,
+    counts: {
+      files: Number(c.files) || 0,
+      unique: Number(c.unique) || prompts.length,
+      blocked: Number(c.blocked) || prompts.filter((p) => p.blocked).length,
+      injectable: Number(c.injectable) || prompts.filter((p) => !p.blocked).length,
+      defaults: Number(c.defaults) || defaults.length,
+    },
+  };
+}
+
+/** Marks a built-in default overridden (or disabled) by an explicit row of the same match. */
+export function jailbreakDefaultState(rows: JailbreakRow[], defaults: JailbreakDefault[]): JailbreakDefaultState[] {
+  return defaults.map((d) => {
+    const key = jailbreakMatchKey(d.match);
+    const same = rows.filter((r) => jailbreakMatchKey(r.match) === key);
+    return { ...d, overridden: same.length > 0, disabled: same.length > 0 && !same.some((r) => r.enabled) };
+  });
+}
+
+/** Duplicate explicit match keys (first match wins at runtime). */
+export function jailbreakDuplicateMatches(rows: JailbreakRow[]): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const r of rows) {
+    const key = jailbreakMatchKey(r.match);
+    if (!key) continue;
+    if (seen.has(key)) dupes.add(key);
+    seen.add(key);
+  }
+  return [...dupes];
 }

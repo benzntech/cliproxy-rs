@@ -10,6 +10,8 @@
   let cursor = "",
     pane = $state<HTMLDivElement>(),
     query = $state(""),
+    level = $state("all"),
+    pretty = $state(false),
     tail = $state(true),
     own = $state(false),
     reqId = $state(store.route.arg),
@@ -29,10 +31,34 @@
   files.load();
   $effect(() => every(3000, async () => tail && store.can("GET", "/observability/logs") && (await logs.load(true))));
   // The dashboard's own management calls (including this tail) are hidden unless asked for.
-  const shown = $derived(
-    (logs.data || []).filter((l) => (own || !l.includes("/management/")) && l.toLowerCase().includes(query.trim().toLowerCase())),
-  );
   const parse = (line: string) => line.match(/^\[([^\]]*)\] \[([^\]]*)\] \[(\w+)\s*\] (?:\[[^\]]*\] )?(.*)$/);
+  const shown = $derived(
+    (logs.data || []).filter((l) => {
+      if (!own && l.includes("/management/")) return false;
+      if (level !== "all") {
+        const m = parse(l);
+        if (!m || m[3].toLowerCase() !== level) return false;
+      }
+      return l.toLowerCase().includes(query.trim().toLowerCase());
+    }),
+  );
+  const levels = [
+    ["all", "All"],
+    ["info", "Info"],
+    ["warn", "Warn"],
+    ["error", "Error"],
+  ] as const;
+  const prettyText = $derived.by(() => {
+    if (!pretty) return reqText;
+    try {
+      return JSON.stringify(JSON.parse(reqText), null, 2);
+    } catch {
+      return reqText;
+    }
+  });
+  function saveLogs() {
+    download(new Blob([shown.join("\n")], { type: "text/plain" }), "cliproxy-logs.log");
+  }
   async function inspect(id: string) {
     reqId = id;
     reqText = reqError = "";
@@ -67,7 +93,11 @@
     <section class="section">
       <div class="row">
         <label class="search grow"><svg class="i" aria-hidden="true"><use href="#i-search" /></svg><span class="sr">Filter lines</span><input bind:value={query} placeholder="Filter lines" /></label>
+        <div class="seg" role="group" aria-label="Level">
+          {#each levels as [k, name]}<button aria-pressed={level === k} onclick={() => (level = k)}>{name}</button>{/each}
+        </div>
         <label class="check"><input type="checkbox" checked={own} onchange={(e) => (own = e.currentTarget.checked)} />Management API calls</label>
+        <button class="key small quiet" disabled={!shown.length} onclick={saveLogs}><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-download" /></svg>Download</button>
       </div>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex: the scrolling log must be reachable by keyboard -->
       <div class="code-window log" bind:this={pane} role="log" aria-label="Application log" tabindex="0">
@@ -96,10 +126,11 @@
     }}>
     <label class="field">Request ID<input required bind:value={reqId} placeholder="From a log line or the X-Request-Id header" /></label>
     <button class="key">Open</button>
+    {#if reqText}<button type="button" class="key quiet" aria-pressed={pretty} onclick={() => (pretty = !pretty)}>{pretty ? "Raw" : "Pretty"}</button>{/if}
     {#if reqText}<button class="key" onclick={() => download(new Blob([reqText]), `request-${reqId}.log`)}><svg class="i" aria-hidden="true"><use href="#i-download" /></svg>Download</button>{/if}
   </form>
   {#if reqError}<p class="note error"><span class="lamp bad"></span>{reqError}</p>{/if}
-  {#if reqText}<pre class="code-window request">{reqText}</pre>{/if}
+  {#if reqText}<pre class="code-window request">{prettyText}</pre>{/if}
 </section>
 
 <section class="section">

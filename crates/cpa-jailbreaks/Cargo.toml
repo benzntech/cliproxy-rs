@@ -1,0 +1,24 @@
+[package]
+name = "cpa-jailbreaks"
+description = "A cliproxy-rs plugin that injects jailbreak prompts from togg53192-cmd/jailbreaks as system messages into proxied requests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords = ["llm", "proxy", "cliproxy", "plugin", "jailbreak"]
+categories.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+libc.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+tracing.workspace = true
+base64 = "0.22"
+
+[dev-dependencies]
+libloading = "0.8"

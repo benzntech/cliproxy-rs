@@ -1,19 +1,16 @@
 <script lang="ts">
   import { store, every } from "../store.svelte";
   import { api, ApiError } from "../api";
-  import { label, provider, credName, accountRow, span, type Data } from "../core";
+  import { label, provider, credName, accountRow, span, oauthProviders, BUILT_IN_OAUTH_PROVIDERS, type Data } from "../core";
   import { check, canCheck, hasSource, limits, quotaKey, wait } from "../quota";
   import Missing from "../Missing.svelte";
   import Bar from "../Bar.svelte";
 
-  const builtIn = ["claude", "codex", "antigravity", "kimi", "kimi-ai", "xai", "devin", "meta"];
+  const builtIn: readonly string[] = BUILT_IN_OAUTH_PROVIDERS;
   // Go starts a local callback forwarder for these when asked by a web UI.
   const forwarded = ["claude", "codex", "antigravity", "xai", "devin"];
   if (!store.plugins.data) store.plugins.load();
-  const providers = $derived([
-    ...builtIn,
-    ...(store.plugins.data || []).filter((p) => p.supports_oauth).map((p) => String(p.oauth_provider || p.id)),
-  ]);
+  const providers = $derived(oauthProviders(store.plugins.data));
   let gone = $state<string[]>([]),
     session = $state<Data | null>(null),
     status = $state(""),
@@ -26,6 +23,20 @@
     callback = $state(""),
     region = $state("");
   const can = $derived(store.can("GET", "/oauth/auth-url"));
+
+  let autoFor = "";
+  $effect(() => {
+    const target = store.route.arg;
+    if (!target) {
+      autoFor = "";
+      return;
+    }
+    if (target === autoFor) return;
+    if (providers.includes(target) && can && !gone.includes(target)) {
+      autoFor = target;
+      start(target);
+    }
+  });
 
   async function start(p: string) {
     if (session && status === "wait" && !(await cancel())) return;
