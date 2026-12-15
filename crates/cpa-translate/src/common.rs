@@ -1271,6 +1271,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn schema_string_numeric_constraints_are_coerced() {
+        // agy emits Gemini tool schemas whose constraints are string literals;
+        // OpenAI-compatible upstreams reject those, so the translator must rewrite them.
+        let schema = br#"{"type":"OBJECT","properties":{"a":{"type":"STRING","minLength":"1"},
+            "b":{"type":"ARRAY","maxItems":"12"},"c":{"type":"NUMBER","minimum":"1.5"},
+            "d":{"type":"STRING","description":"minLength: 1"}},"required":["a"]}"#;
+        let coerced = coerce_schema_constraints(schema);
+        let out = std::str::from_utf8(&coerced).unwrap();
+        assert!(out.contains("minLength\":1"), "{out}");
+        assert!(out.contains("maxItems\":12"), "{out}");
+        assert!(out.contains("minimum\":1.5"), "{out}");
+        // A value inside a description string is data, never a constraint - untouched.
+        assert!(out.contains(r#""minLength: 1""#), "{out}");
+
+        // Non-numeric strings, underscores and NaN stay as-is.
+        let schema = br#"{"properties":{"x":{"minLength":"a"},"y":{"maxItems":"1_0"},"z":{"minimum":"NaN"}}}"#;
+        let coerced = coerce_schema_constraints(schema);
+        let out = std::str::from_utf8(&coerced).unwrap();
+        assert!(out.contains(r#""minLength":"a""#));
+        assert!(out.contains(r#""maxItems":"1_0""#));
+        assert!(out.contains(r#""minimum":"NaN""#));
+
+        // Already-numeric constraints are a no-op.
+        let schema = br#"{"properties":{"x":{"minLength":1}}}"#;
+        assert_eq!(coerce_schema_constraints(schema), schema.to_vec());
+    }
+
+    #[test]
     fn rfc3339_formats_like_go_in_utc() {
         assert_eq!(format_rfc3339_utc(0), "1970-01-01T00:00:00Z");
         assert_eq!(format_rfc3339_utc(1_700_000_000), "2023-11-14T22:13:20Z");
@@ -1615,4 +1643,53 @@ pub fn is_http_url(value: &[u8]) -> bool {
     let value = String::from_utf8_lossy(trim_space(value));
     cpa_core::config::go_url::parse(&value)
         .is_some_and(|u| !u.host().is_empty() && matches!(u.scheme.as_str(), "http" | "https"))
+}
+
+/// Gemini tool schemas may carry JSON-Schema constraints as strings: `"minLength": "1"`,
+/// `"maxItems": "12"`. Gemini accepts the spelling, but OpenAI-compatible upstreams
+/// reject it, so a request built by such a client fails with a 400 before it runs.
+/// Rewrite the string literals in place.
+pub(crate) fn coerce_schema_constraints(schema: &[u8]) -> Vec<u8> {
+    const NUMERIC_KEYS: [&str; 10] = [
+        "minLength",
+        "maxLength",
+        "minimum",
+        "maximum",
+        "minItems",
+        "maxItems",
+        "minProperties",
+        "maxProperties",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+    ];
+    let mut schema = schema.to_vec();
+    let parsed = gj::parse(&schema);
+    let paths = NUMERIC_KEYS
+        .iter()
+        .flat_map(|key| cpa_common::gemini_schema::walk(&parsed, key.as_bytes()))
+        .collect::<Vec<_>>();
+    drop(parsed);
+    let edits: Vec<(Vec<u8>, Vec<u8>)> = paths
+        .iter()
+        .filter_map(|path| {
+            let value = gj::get(&schema, path);
+            if value.kind != Kind::String {
+                return None;
+            }
+            let literal = value.str().to_string();
+            let literal = literal.trim();
+            // Rust's f64 parser accepts underscores and inf/NaN; only a plain finite
+            // literal is a valid JSON number to splice in.
+            let plain = !literal.contains(['_', 'e', 'E', 'n', 'i', 'N']);
+            plain
+                .then(|| literal.parse::<f64>())
+                .and_then(|parsed| parsed.ok())
+                .is_some_and(|v| v.is_finite())
+                .then(|| (path.clone(), literal.as_bytes().to_vec()))
+        })
+        .collect();
+    for (path, literal) in edits {
+        gj::set_raw(&mut schema, &path, &literal);
+    }
+    schema
 }

@@ -373,7 +373,7 @@ fn convert(model: &str, raw: &[u8], stream: bool) -> Vec<u8> {
                     );
                     let parameters = first_of(&declaration, ["parameters", "parametersJsonSchema"]);
                     if parameters.exists() {
-                        gj::set_raw(&mut item, "function.parameters", &parameters.raw);
+                        gj::set_raw(&mut item, "function.parameters", &crate::common::coerce_schema_constraints(parameters.raw()));
                     }
                     items.push(item);
                     true

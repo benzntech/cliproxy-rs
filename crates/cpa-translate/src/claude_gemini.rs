@@ -417,6 +417,7 @@ pub(crate) fn normalize_schema(params: &Res<'_>) -> Vec<u8> {
     if schema.kind != Kind::String || schema.bytes().as_ref() != DRAFT_07 {
         gj::set_str(&mut cleaned, "$schema", DRAFT_07);
     }
+    cleaned = crate::common::coerce_schema_constraints(&cleaned);
     cleaned
 }
 

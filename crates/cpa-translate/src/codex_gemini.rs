@@ -213,6 +213,7 @@ pub(crate) fn clean_parameters(parameters: &Res<'_>) -> Vec<u8> {
     if parameters.get("additionalProperties").kind != Kind::False {
         gj::set_bool(&mut cleaned, "additionalProperties", false);
     }
+    cleaned = crate::common::coerce_schema_constraints(&cleaned);
     cleaned
 }
 
