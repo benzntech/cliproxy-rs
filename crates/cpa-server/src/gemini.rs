@@ -90,6 +90,12 @@ impl Writer for GeminiSse {
         vec![if self.raw { event } else { respond::ensure_frame(event) }]
     }
 
+    /// Go `geminiSSEKeepAliveFrame`: an empty SSE event instead of a `: keep-alive`
+    /// comment, which `google.golang.org/genai` clients reject as an invalid chunk.
+    fn heartbeat(&mut self) -> Bytes {
+        Bytes::from_static(b"\n\n")
+    }
+
     fn error(&mut self, error: &ExecError) -> Vec<Bytes> {
         let status = crate::classify::response_status(error);
         let body = errors::openai_body(status, &crate::classify::error_text(error));
@@ -208,6 +214,12 @@ impl Writer for InteractionsSse {
             out.extend_from_slice(b"\n\n");
         }
         vec![Bytes::from(out)]
+    }
+
+    /// Go `geminiSSEKeepAliveFrame`: an empty SSE event instead of a `: keep-alive`
+    /// comment, which `google.golang.org/genai` clients reject as an invalid chunk.
+    fn heartbeat(&mut self) -> Bytes {
+        Bytes::from_static(b"\n\n")
     }
 
     fn error(&mut self, error: &ExecError) -> Vec<Bytes> {
