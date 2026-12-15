@@ -232,3 +232,17 @@ impl Writer for InteractionsSse {
         Vec::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::respond::Writer;
+
+    // CLIProxyAPI#8164: google.golang.org/genai aborts on `: keep-alive` comments.
+    #[test]
+    fn gemini_heartbeats_use_the_empty_sse_frame() {
+        assert_eq!(GeminiSse { raw: false }.heartbeat(), Bytes::from_static(b"\n\n"));
+        assert_eq!(GeminiSse { raw: true }.heartbeat(), Bytes::from_static(b"\n\n"));
+        assert_eq!(InteractionsSse.heartbeat(), Bytes::from_static(b"\n\n"));
+    }
+}
