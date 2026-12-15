@@ -468,6 +468,9 @@ fn apply_capabilities(
     {
         modalities = Some(info.input_modalities.clone());
     }
+    if modalities.is_none() {
+        modalities = infer_input_modalities_from_name(id);
+    }
     if let Some(modalities) = modalities {
         set_modalities(entry, filter_modalities(&modalities));
     }
@@ -742,6 +745,47 @@ fn filter_modalities(modalities: &[String]) -> Vec<GoValue> {
         .filter(|m| (m == "text" || m == "image") && seen.insert(m.clone()))
         .map(GoValue::String)
         .collect()
+}
+
+/// Known vision-capable model families (Claude 3+, Gemini 1.5+, GPT-4o/4.1, DeepSeek-VL).
+fn infer_input_modalities_from_name(id: &str) -> Option<Vec<String>> {
+    let base = base_of(id).unwrap_or(id.trim()).go_lower();
+    let known = [
+        "claude-3",
+        "claude-3.5",
+        "claude-3.6",
+        "claude-3.7",
+        "claude-4",
+        "claude-5",
+        "claude-fable",
+        "claude-opus-4",
+        "claude-sonnet-4",
+        "claude-haiku-4",
+        "claude-sonnet-3.5",
+        "claude-opus-3",
+        "claude-haiku-3",
+        "gemini-1.5",
+        "gemini-2",
+        "gemini-2.5",
+        "gemini-3",
+        "gemini-4",
+        "gpt-4o",
+        "gpt-4.1",
+        "gpt-4-vision",
+        "o1",
+        "o3",
+        "deepseek-vl",
+        "deepseek-v4",
+        "kimi-k2",
+        "moonshotai/kimi-k2",
+        "-vision-",
+    ];
+    for prefix in known {
+        if base.starts_with(prefix) || base.contains(prefix) {
+            return Some(vec!["text".into(), "image".into()]);
+        }
+    }
+    None
 }
 
 fn reasoning_description(level: &str) -> &str {

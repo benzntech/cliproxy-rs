@@ -187,6 +187,14 @@ pub fn openai_list<'a>(models: impl Iterator<Item = &'a Spec>) -> String {
             if m.created > 0 {
                 entry.insert("created".into(), m.created.into());
             }
+            let modalities: Vec<Value> = m
+                .supported_input_modalities
+                .iter()
+                .map(|s| Value::String(s.clone()))
+                .collect();
+            if !modalities.is_empty() {
+                entry.insert("input_modalities".into(), Value::Array(modalities));
+            }
             Value::Object(entry)
         })
         .collect();

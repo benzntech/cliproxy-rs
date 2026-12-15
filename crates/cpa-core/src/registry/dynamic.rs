@@ -119,6 +119,12 @@ impl Spec {
             ..Self::default()
         });
         spec.native_web_search = native_web_search(info);
+        if spec.supported_input_modalities.is_empty() {
+            spec.supported_input_modalities = infer_input_modalities_from_name(&spec.id)
+                .map(|v| normalize_modalities(&v))
+                .unwrap_or_default();
+            spec.explicit_input_modalities = !spec.supported_input_modalities.is_empty();
+        }
         spec
     }
 
@@ -645,6 +651,38 @@ fn normalize_modalities(raw: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// Known vision-capable model families. Used when upstream omits `input_modalities`.
+fn infer_input_modalities_from_name(id: &str) -> Option<Vec<String>> {
+    let base = id.trim().go_lower();
+    let base_s = base.as_str();
+    let candidates = if let Some(i) = base.find('/') {
+        vec![base_s, &base_s[i + 1..]]
+    } else {
+        vec![base_s]
+    };
+    let known = [
+        "claude-3", "claude-3.5", "claude-3.6", "claude-3.7",
+        "claude-4", "claude-5", "claude-fable",
+        "claude-opus-3", "claude-opus-4", "claude-opus-5",
+        "claude-sonnet-3.5", "claude-sonnet-4", "claude-sonnet-5",
+        "claude-haiku-3", "claude-haiku-4", "claude-haiku-5",
+        "gemini-1.5", "gemini-2", "gemini-2.5", "gemini-3", "gemini-4",
+        "gpt-4o", "gpt-4.1", "gpt-4-vision",
+        "o1", "o3",
+        "deepseek-vl", "deepseek-v4",
+        "kimi-k2",
+        "-vision-",
+    ];
+    for candidate in candidates {
+        for prefix in known {
+            if candidate.starts_with(prefix) || candidate.contains(prefix) {
+                return Some(vec!["text".into(), "image".into()]);
+            }
+        }
+    }
+    None
+}
+
 fn channel(name: &str) -> Vec<Spec> {
     pinned().channel(name).iter().map(Spec::from_static).collect()
 }
@@ -842,6 +880,10 @@ fn build_config_models(
                 explicit_thinking: m.thinking.is_some(),
                 native_web_search: lookup_by_channel(&statics, metadata_channel, name)
                     .and_then(|s| s.native_web_search),
+                supported_input_modalities: infer_input_modalities_from_name(alias)
+                    .or_else(|| infer_input_modalities_from_name(name))
+                    .map_or_else(Vec::new, |v| normalize_modalities(&v)),
+                explicit_input_modalities: true,
                 ..Spec::default()
             })
         })
@@ -894,6 +936,17 @@ fn compat_models(models: &[ConfigModel], owned_by: &str, now: i64) -> Vec<Spec> 
                 }),
                 None => None,
             };
+            let modalities = if m.input_modalities.is_empty() {
+                infer_input_modalities_from_name(alias)
+                    .or_else(|| infer_input_modalities_from_name(name))
+            } else {
+                Some(m.input_modalities.clone())
+            };
+            let output_modalities = if m.output_modalities.is_empty() {
+                modalities.as_ref().map(|v| v.clone())
+            } else {
+                Some(m.output_modalities.clone())
+            };
             Some(Spec {
                 id: alias.to_owned(),
                 metadata_model_id: if name.is_empty() {
@@ -915,9 +968,9 @@ fn compat_models(models: &[ConfigModel], owned_by: &str, now: i64) -> Vec<Spec> 
                 thinking,
                 is_compat: m.is_compat,
                 explicit_thinking: m.thinking.is_some(),
-                explicit_input_modalities: !m.input_modalities.is_empty(),
-                supported_input_modalities: normalize_modalities(&m.input_modalities),
-                supported_output_modalities: normalize_modalities(&m.output_modalities),
+                explicit_input_modalities: modalities.as_ref().map_or(false, |v| !v.is_empty()),
+                supported_input_modalities: modalities.map_or_else(Vec::new, |v| normalize_modalities(&v)),
+                supported_output_modalities: output_modalities.as_deref().map_or_else(Vec::new, normalize_modalities),
                 ..Spec::default()
             })
         })
