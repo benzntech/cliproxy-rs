@@ -1,3 +1,6 @@
 /target
 ui/node_modules/
 ui/.amp/
+
+# Railway: real config with live keys stays local; the committed one is config.example.yaml
+deploy/railway/config.yaml

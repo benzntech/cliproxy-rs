@@ -1,0 +1,389 @@
+config-version: 8
+server:
+  host: 0.0.0.0
+  port: 8317
+access:
+  api-keys:
+  - sk-your-cliproxy-access-key
+management:
+  secret-key: $2b$10$your-management-secret-hash
+  allow-remote: false
+oauth:
+  auth-dir: /data/auth
+routing:
+  strategy: soonest-reset
+  session-affinity: true
+  retry:
+    request-retry: 6
+  cooldown:
+    max-trusted-cooldown: 1h
+observability:
+  logs:
+    logging-to-file: true
+  usage:
+    usage-statistics-enabled: true
+upstream:
+  claude:
+    header-defaults:
+      stabilize-device-profile: true
+plugins:
+  enabled: true
+  configs:
+    antigravity-priority:
+      enabled: false
+      store:
+        id: antigravity-priority
+        name: Antigravity Smart Priority
+        description: Intelligent dual-window quota pacing, Weekly Urgency scheduler, and Dynamic Boost Horizon optimizer for Google Antigravity credentials.
+        author: ygq-future
+        version: 1.4.2
+        release-tag: v1.4.2
+        repository: https://github.com/ygq-future/antigravity-priority
+        homepage: https://github.com/ygq-future/antigravity-priority
+        license: MIT
+        tags:
+        - Scheduler
+        - Priority
+        - Quota
+        - Antigravity
+        - Management
+        source-id: official
+        source-name: Official
+        source-url: https://raw.githubusercontent.com/router-for-me/CLIProxyAPI-Plugins-Store/main/registry.json
+        install:
+          type: github-release
+    antigravity-prompt-bridge:
+      enabled: true
+      store:
+        id: antigravity-prompt-bridge
+        name: Antigravity Prompt Bridge
+        description: Normalizes system-instruction turns and optionally splits tool declarations for requests routed to Antigravity by CLIProxyAPI. The prompt restructuring is intended to avoid HTTP 429
+          risk controls potentially triggered by the request structure.
+        author: ukiyo-dev
+        version: 0.1.3
+        release-tag: v0.1.3
+        repository: https://github.com/ukiyo-dev/antigravity-prompt-bridge
+        tags:
+        - Antigravity
+        - Request Normalizer
+        source-id: official
+        source-name: Official
+        source-url: https://raw.githubusercontent.com/router-for-me/CLIProxyAPI-Plugins-Store/main/registry.json
+        install:
+          type: github-release
+    cpa-smart-router:
+      enabled: true
+      strategy: round-robin
+      cooldown_seconds: 60
+      max_failures: 1
+      combos:
+      - name: coding
+        aliases:
+        - auto/coding
+        - claude-sonnet-4-6
+        - claude-opus-4-6
+        strategy: priority
+        targets:
+          - model: opusmax/claude-fable-5-2
+            provider: claude
+          - model: opusmax/claude-opus-5-5
+            provider: claude
+          - model: anymodel/ds/deepseek-v4-flash
+            provider: anymodel
+      - name: pro
+        aliases:
+        - auto/pro-coding
+        strategy: priority
+        targets:
+        - provider: anymodel
+          model: anymodel/gpt-6.1-sol
+        - provider: anymodel
+          model: anymodel/ds/deepseek-v4-pro
+        - provider: anymodel
+          model: anymodel/claude-opus-5-5
+        - provider: anymodel
+          model: anymodel/am/free
+        - provider: antigravity
+          model: gemini-4-hydrogen-xhigh
+      - name: research
+        strategy: priority
+        targets:
+        - provider: anymodel
+          model: anymodel/gpt-6.1-sol
+        - provider: anymodel
+          model: anymodel/ds/deepseek-v4.1-flash
+        - provider: anymodel
+          model: anymodel/claude-opus-5-5
+        - provider: anymodel
+          model: anymodel/am/free
+        - provider: antigravity
+          model: gemini-4-hydrogen-xhigh
+      - name: hydrogen
+        strategy: priority
+        targets:
+          - model: anymodel/gpt-6.1-sol
+            provider: anymodel
+          - model: anymodel/ds/deepseek-v4-pro
+            provider: anymodel
+          - model: anymodel/claude-opus-5-5
+            provider: anymodel
+          - model: anymodel/am/free
+            provider: anymodel
+          - model: gemini-4-hydrogen-xhigh
+            provider: antigravity
+      - name: simple
+        aliases:
+        - auto/fast
+        - claude-haiku-4-5-20251001
+        - gpt-4o-mini
+        strategy: priority
+        targets:
+        - provider: claude
+          model: opusmax/claude-haiku-4-5-20251001
+        - provider: anymodel
+          model: anymodel/ds/deepseek-v4-flash
+      - name: free
+        strategy: priority
+        targets:
+        - provider: anymodel
+          model: anymodel/am/free
+        - provider: antigravity
+          model: gemini-3-flash
+      - name: deepseek-flash
+        strategy: priority
+        targets:
+        - provider: anymodel
+          model: anymodel/ds/deepseek-v4.1-flash
+        - provider: anymodel
+          model: anymodel/am/free
+      - name: uncensored
+        aliases:
+        - auto/uncensored
+        strategy: priority
+        targets:
+        - provider: anymodel
+          model: anymodel/ds/deepseek-v4.1-flash-uncensored
+        - provider: anymodel
+          model: anymodel/glm/glm-5.3-flash-uncensored
+    tailscale-identity:
+      enabled: false
+      mode: auto
+      listen_port: 8318
+      principal_map:
+        you@example.com: sk-your-cliproxy-access-key
+      require_mapping: true
+      store:
+        id: tailscale-identity
+        name: Tailscale Identity
+        description: Authenticates CPA clients by their Tailscale identity.
+        author: 1fc0nfig
+        version: 0.2.1
+        release-tag: v0.2.1
+        repository: https://github.com/1fc0nfig/cliproxy-tailscale
+        homepage: https://github.com/1fc0nfig/cliproxy-tailscale
+        license: MIT
+        source-id: official
+        source-name: Official
+        source-url: https://raw.githubusercontent.com/router-for-me/CLIProxyAPI-Plugins-Store/main/registry.json
+        install:
+          type: github-release
+    jailbreaks:
+      enabled: true
+  dir: /data/plugins
+api-keys:
+  claude:
+  - base-url: https://api.opusmax.live
+    prefix: opusmax
+    models:
+      - name: claude-fable-5-2
+        alias: claude-fable-5-2
+      - name: claude-opus-5-5
+        alias: claude-opus-5-5
+      - name: claude-opus-5
+        alias: claude-opus-5
+      - name: claude-sonnet-5-5
+        alias: claude-sonnet-5-5
+      - name: claude-sonnet-5
+        alias: claude-sonnet-5
+      - name: claude-haiku-5-5
+        alias: claude-haiku-5-5
+      - name: claude-opus-4-6
+        alias: claude-opus-4-6
+      - name: claude-sonnet-4-6
+        alias: claude-sonnet-4-6
+      - name: claude-haiku-4-5-20251001
+        alias: claude-haiku-4-5-20251001
+    keys:
+      - api-key: sk-ant-opm-your-opusmax-key
+        fingerprint-profile: claude-code-cli
+  openai-compatibility:
+  - name: AnyModel
+    prefix: anymodel
+    base-url: https://anymodel.org/v1
+    models:
+    - name: am/free
+      alias: am/free
+    - name: cx/gpt-6.1-sol
+      alias: cx/gpt-6.1-sol
+    - name: cc/claude-opus-5-5
+      alias: cc/claude-opus-5-5
+    - name: gpt-6.1-sol
+      alias: gpt-6.1-sol
+    - name: gpt-6-sol
+      alias: gpt-6-sol
+    - name: gpt-5.6-sol
+      alias: gpt-5.6-sol
+    - name: claude-opus-4-8
+      alias: claude-opus-4-8
+    - name: claude-opus-5-5
+      alias: claude-opus-5-5
+    - name: claude-opus-5
+      alias: claude-opus-5
+    - name: claude-opus-4-7
+      alias: claude-opus-4-7
+    - name: claude-opus-4-6
+      alias: claude-opus-4-6
+    - name: cc/claude-opus-4-5-20251101
+      alias: cc/claude-opus-4-5-20251101
+    - name: ds/deepseek-v4.1-flash-uncensored
+      alias: ds/deepseek-v4.1-flash-uncensored
+    - name: glm/glm-5.3-flash-uncensored
+      alias: glm/glm-5.3-flash-uncensored
+    - name: am/minimax-m3
+      alias: am/minimax-m3
+    - name: am/nemotron-3-ultra-550b-a55b
+      alias: am/nemotron-3-ultra-550b-a55b
+    - name: am/nemotron-3-nano-omni-30b-a3b-reasoning
+      alias: am/nemotron-3-nano-omni-30b-a3b-reasoning
+    - name: am/nemotron-3.5-lightning-30b-a3b
+      alias: am/nemotron-3.5-lightning-30b-a3b
+    - name: am/nemotron-3.5-embed-8b
+      alias: am/nemotron-3.5-embed-8b
+    - name: am/nemotron-3.5-rerank-8b
+      alias: am/nemotron-3.5-rerank-8b
+    - name: am/laguna-xs-2.1
+      alias: am/laguna-xs-2.1
+    - name: am/riva-translate-4b-instruct-v2
+      alias: am/riva-translate-4b-instruct-v2
+    - name: cx/gpt-6-luna
+      alias: cx/gpt-6-luna
+    - name: cx/gpt-6-astra
+      alias: cx/gpt-6-astra
+    - name: cx/gpt-6.2-astra
+      alias: cx/gpt-6.2-astra
+    - name: cx/gpt-6.1-terra
+      alias: cx/gpt-6.1-terra
+    - name: cx/gpt-6-sol
+      alias: cx/gpt-6-sol
+    - name: cx/gpt-6.2-sol
+      alias: cx/gpt-6.2-sol
+    - name: cx/gpt-5.6-sol
+      alias: cx/gpt-5.6-sol
+    - name: cx/gpt-5.6-terra
+      alias: cx/gpt-5.6-terra
+    - name: cx/gpt-5.6-luna
+      alias: cx/gpt-5.6-luna
+    - name: cc/claude-sonnet-5-5
+      alias: cc/claude-sonnet-5-5
+    - name: cc/claude-sonnet-5
+      alias: cc/claude-sonnet-5
+    - name: cc/claude-sonnet-4-6
+      alias: cc/claude-sonnet-4-6
+    - name: cc/claude-sonnet-4-5-20250929
+      alias: cc/claude-sonnet-4-5-20250929
+    - name: cc/claude-opus-5
+      alias: cc/claude-opus-5
+    - name: cc/claude-opus-4-8
+      alias: cc/claude-opus-4-8
+    - name: cc/claude-opus-4-7
+      alias: cc/claude-opus-4-7
+    - name: cc/claude-opus-4-6
+      alias: cc/claude-opus-4-6
+    - name: cc/claude-haiku-4-5-20251001
+      alias: cc/claude-haiku-4-5-20251001
+    - name: cc/claude-fable-5
+      alias: cc/claude-fable-5
+    - name: cc/claude-fable-5-1
+      alias: cc/claude-fable-5-1
+    - name: cc/claude-fable-5-2
+      alias: cc/claude-fable-5-2
+    - name: amp/claude-sonnet-5-5
+      alias: amp/claude-sonnet-5-5
+    - name: amp/claude-opus-5-5
+      alias: amp/claude-opus-5-5
+    - name: amp/claude-haiku-5-5
+      alias: amp/claude-haiku-5-5
+    - name: amp/claude-fable-5-2
+      alias: amp/claude-fable-5-2
+    - name: ag/gemini-3.1-flash-lite-preview
+      alias: ag/gemini-3.1-flash-lite-preview
+    - name: ag/gemini-3-flash
+      alias: ag/gemini-3-flash
+    - name: ag/gemini-3.5-flash-lite
+      alias: ag/gemini-3.5-flash-lite
+    - name: ag/gemini-2.5-flash
+      alias: ag/gemini-2.5-flash
+    - name: ag/gemini-2.5-flash-lite
+      alias: ag/gemini-2.5-flash-lite
+    - name: ds/deepseek-v4-flash
+      alias: ds/deepseek-v4-flash
+    - name: ds/deepseek-v4-flash-vision
+      alias: ds/deepseek-v4-flash-vision
+    - name: ds/deepseek-v4-pro
+      alias: ds/deepseek-v4-pro
+    - name: ds/deepseek-v4.1-flash
+      alias: ds/deepseek-v4.1-flash
+    - name: glm/glm-4.6v
+      alias: glm/glm-4.6v
+    - name: glm/glm-4.7
+      alias: glm/glm-4.7
+    - name: glm/glm-5
+      alias: glm/glm-5
+    - name: glm/glm-5.1
+      alias: glm/glm-5.1
+    - name: glm/glm-5.2
+      alias: glm/glm-5.2
+    - name: glm/glm-5.3
+      alias: glm/glm-5.3
+    - name: glm/glm-5.3-flash
+      alias: glm/glm-5.3-flash
+    - name: qwen/qwen3.7-max
+      alias: qwen/qwen3.7-max
+    - name: qwen/qwen3.7-plus
+      alias: qwen/qwen3.7-plus
+    - name: qwen/qwen3.8-max
+      alias: qwen/qwen3.8-max
+    - name: qwen/qwen3.8-27b
+      alias: qwen/qwen3.8-27b
+    - name: intern/qwen3.8-27b
+      alias: intern/qwen3.8-27b
+    - name: kmc/kimi-for-coding
+      alias: kmc/kimi-for-coding
+    - name: kmc/k2.6
+      alias: kmc/k2.6
+    - name: kmc/k3
+      alias: kmc/k3
+    - name: kmc/k3.1-pro
+      alias: kmc/k3.1-pro
+    - name: xai/grok-4.20-0309-non-reasoning
+      alias: xai/grok-4.20-0309-non-reasoning
+    - name: xai/grok-4.20-multi-agent-0309
+      alias: xai/grok-4.20-multi-agent-0309
+    - name: xai/grok-4.3
+      alias: xai/grok-4.3
+    - name: xai/grok-4.5
+      alias: xai/grok-4.5
+    - name: xai/grok-4.6
+      alias: xai/grok-4.6
+    - name: xai/grok-4.7
+      alias: xai/grok-4.7
+    - name: xai/grok-imagine-video-1.5-lite
+      alias: xai/grok-imagine-video-1.5-lite
+    - name: muse/muse-spark-1.2
+      alias: muse/muse-spark-1.2
+    - name: muse/muse-spark-1.3
+      alias: muse/muse-spark-1.3
+    - name: muse/muse-wonder-1.0
+      alias: muse/muse-wonder-1.0
+    keys:
+    - api-key: sk-your-anymodel-key
