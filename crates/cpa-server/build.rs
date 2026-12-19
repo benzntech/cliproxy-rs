@@ -29,7 +29,7 @@ fn main() {
     collect(&root, &mut files);
     files.sort();
     let mut output =
-        String::from("fn dashboard_asset(path: &str) -> Option<(&'static [u8], &'static str)> { match path {\n");
+        String::from("pub(crate) fn dashboard_asset(path: &str) -> Option<(&'static [u8], &'static str)> { match path {\n");
     for path in files {
         // The match key is a URL path, so it is joined with `/` on every host;
         // `display()` would give `\` on Windows. include_bytes! keeps the native path.
