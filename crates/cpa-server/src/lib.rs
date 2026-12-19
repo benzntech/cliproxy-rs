@@ -59,7 +59,7 @@ use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, OriginalUri, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, head, post};
 use axum::{Router, middleware};
 
@@ -206,10 +206,7 @@ async fn healthz(method: Method) -> Response {
 }
 
 async fn root() -> Response {
-    respond::gin_json(
-        200,
-        r#"{"endpoints":["POST /v1/chat/completions","POST /v1/completions","GET /v1/models"],"message":"CLI Proxy API Server"}"#.into(),
-    )
+    (axum::response::Redirect::to("/management.html")).into_response()
 }
 
 const CALLBACK_HTML: &str = r#"<html><head><meta charset="utf-8"><title>Authentication successful</title><script>setTimeout(function(){window.close();},5000);</script></head><body><h1>Authentication successful!</h1><p>You can close this window.</p><p>This window will close automatically in 5 seconds.</p></body></html>"#;
