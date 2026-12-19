@@ -10,7 +10,7 @@ use axum::extract::rejection::BytesRejection;
 use axum::extract::{DefaultBodyLimit, OriginalUri, State};
 use axum::handler::Handler;
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{MethodRouter, any, get};
 use axum::{Router, middleware};
 use cpa_common::gostr::GoStr;
@@ -801,11 +801,12 @@ pub fn router(state: Arc<Management>) -> Router {
             methods().get(guarded!(s, logs::request_log)),
         );
     router
-        .fallback(plugins::no_route)
+        .route("/", get(|| async { Redirect::to("/management.html") }))
         .route("/management.html", get(panel))
         .route("/assets/{*path}", get(panel))
         .route("/fonts/{*path}", get(panel))
         .route("/favicon.svg", get(panel))
+        .fallback(plugins::no_route)
         // gin reads management bodies without a size limit (uploads, config writes);
         // they are only read after authentication.
         .layer(DefaultBodyLimit::disable())
